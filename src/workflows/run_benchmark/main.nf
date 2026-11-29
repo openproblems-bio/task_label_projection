@@ -39,7 +39,8 @@ methods = [
   uce.run(
     args: [model: file("s3://openproblems-work/cache/uce-model-v5.zip")]
   ),
-  xgboost
+  xgboost,
+  observer_algebra
 ]
 
 metrics = [
