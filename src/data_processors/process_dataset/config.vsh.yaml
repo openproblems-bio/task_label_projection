@@ -12,7 +12,7 @@ arguments:
     default: "batch"
   - name: "--seed"
     type: "integer"
-    description: "A seed for the subsampling."
+    description: "A seed for selecting test batches, including zero. If omitted, the random generator is not reset."
     example: 123
   - name: "--num_test_batches"
     type: "integer"
@@ -27,6 +27,10 @@ test_resources:
     dest: resources_test/common/cxg_immune_cell_atlas
   - type: python_script
     path: /common/component_tests/run_and_check_output.py
+  - type: python_script
+    path: test_seed.py
+  - path: script.py
+    dest: process_dataset_script.py
 engines:
   - type: docker
     image: openproblems/base_python:1

@@ -1,5 +1,9 @@
 # task_label_projection devel
 
+## BUG FIXES
+
+* `process_dataset`: honor an explicit seed of zero when selecting held-out batches, while retaining the existing behavior for nonzero and omitted seeds. Add deterministic regression checks and executable tests on a small categorical fixture.
+
 ## NEW FUNCTIONALITY
 
 * Add new method: CellMapper, which is a k-NN based approach to map cells across representations and can be used for label projection. Two versions are included here, one based on PCA or CCA embeddings (`linear`) and one based on an scvi embedding (`scvi`) (PR #22)
