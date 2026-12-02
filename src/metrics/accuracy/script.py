@@ -17,7 +17,19 @@ print("Load data", flush=True)
 input_prediction = ad.read_h5ad(par['input_prediction'])
 input_solution = ad.read_h5ad(par['input_solution'])
 
-assert (input_prediction.obs_names == input_solution.obs_names).all(), "obs_names not the same in prediction and solution inputs"
+for name, data in (("solution", input_solution), ("prediction", input_prediction)):
+    if data.n_obs == 0:
+        raise ValueError(f"{name} input must contain at least one cell")
+    if not data.obs_names.is_unique:
+        raise ValueError(f"obs_names not unique in {name} input")
+if not input_prediction.obs_names.equals(input_solution.obs_names):
+    raise ValueError("obs_names not the same in prediction and solution inputs")
+for key in ("dataset_id", "normalization_id"):
+    for name, data in (("solution", input_solution), ("prediction", input_prediction)):
+        if key not in data.uns:
+            raise ValueError(f"Missing required {key} in {name} .uns")
+    if input_prediction.uns[key] != input_solution.uns[key]:
+        raise ValueError(f"{key} not the same in prediction and solution inputs")
 
 print("Encode labels", flush=True)
 cats = list(input_solution.obs["label"].dtype.categories) + list(input_prediction.obs["label_pred"].dtype.categories)
