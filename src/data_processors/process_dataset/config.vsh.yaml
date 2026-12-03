@@ -4,7 +4,7 @@ namespace: data_processors
 arguments:
   - name: "--obs_label"
     type: "string"
-    description: "Which .obs slot to use as label."
+    description: "Which .obs slot to use as label. Missing values are not allowed."
     default: "cell_type"
   - name: "--obs_batch"
     type: "string"
@@ -27,6 +27,8 @@ test_resources:
     dest: resources_test/common/cxg_immune_cell_atlas
   - type: python_script
     path: /common/component_tests/run_and_check_output.py
+  - type: python_script
+    path: test_labels.py
 engines:
   - type: docker
     image: openproblems/base_python:1

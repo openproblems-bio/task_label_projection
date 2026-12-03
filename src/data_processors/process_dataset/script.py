@@ -31,6 +31,13 @@ if par["seed"]:
 
 print(">> Load data", flush=True)
 adata = ad.read_h5ad(par["input"])
+
+label_column = par["obs_label"]
+if label_column not in adata.obs.columns:
+    raise ValueError(f"Label column '{label_column}' not found in input data")
+if adata.obs[label_column].isna().any():
+    raise ValueError(f"Label column '{label_column}' contains missing values")
+
 print("input:", adata)
 
 print(">> Load config", flush=True)
