@@ -1,6 +1,6 @@
 name: "geneformer"
 namespace: "methods"
-version: "2.1.0-rc3"
+version: "2.1.0"
 argument_groups:
 - name: "Arguments"
   arguments:
@@ -279,7 +279,7 @@ runners:
     - "hightime"
     - "highmem"
     - "midcpu"
-    - "biggpu"
+    - "hugegpu"
     - "midsharedmem"
     tag: "$id"
   auto:
@@ -320,6 +320,7 @@ engines:
     - "pyarrow<15.0.0a0,>=14.0.1"
     - "huggingface_hub"
     - "transformers==4.46"
+    - "pandas<3"
     upgrade: true
   - type: "docker"
     run:
@@ -334,11 +335,12 @@ build_info:
   output: "target/nextflow/methods/geneformer"
   executable: "target/nextflow/methods/geneformer/main.nf"
   viash_version: "0.9.7"
-  git_commit: "f37b6048a071ee81280b05e4b5c582903fa6287b"
+  git_commit: "0983196217742779b5f367f4972c4a324103f6ba"
   git_remote: "https://github.com/openproblems-bio/task_label_projection"
+  git_tag: "v2.1.0-rc1-6-g0983196"
 package_config:
   name: "task_label_projection"
-  version: "2.1.0-rc3"
+  version: "2.1.0"
   label: "Label projection"
   summary: "Automated cell type annotation from rich, labeled reference data"
   description: "A major challenge for integrating single cell datasets is creating\
