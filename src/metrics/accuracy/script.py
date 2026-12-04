@@ -26,7 +26,7 @@ input_solution.obs["label"] = encoder.transform(input_solution.obs["label"])
 input_prediction.obs["label_pred"] = encoder.transform(input_prediction.obs["label_pred"])
 
 print("Compute prediction accuracy", flush=True)
-accuracy = np.mean(input_solution.obs["label"] == input_prediction.obs["label_pred"])
+accuracy = np.mean(input_solution.obs["label"].to_numpy() == input_prediction.obs["label_pred"].to_numpy())
 
 print("Create output data", flush=True)
 output = ad.AnnData(
