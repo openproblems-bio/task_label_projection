@@ -28,7 +28,7 @@
 
 ## BUG FIXES
 
-* `process_dataset`: honor an explicit seed of zero when selecting held-out batches (PR #41).
+* `process_dataset`: `--seed 0` was ignored when selecting the held-out test batches (PR #49, based on #41).
 
 * `uce`: embed the test cells instead of the first training cells. The test pass read the training counts, so UCE scored at chance level in every previous release (PR #47).
 
