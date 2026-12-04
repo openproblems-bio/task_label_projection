@@ -63,6 +63,7 @@ engines:
         pypi:
           - anndata<0.12
           - pandas<3
+          - zarr<3
 
 runners:
   - type: executable

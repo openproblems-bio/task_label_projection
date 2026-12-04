@@ -34,7 +34,7 @@
 
 * `accuracy`: compare labels as arrays. Predictions written with a newer anndata store their obs index as a string array, which made the pandas Series comparison fail (PR #48).
 
-* `scgpt_zeroshot`: pin `anndata<0.12` and `pandas<3`. scGPT still passes the removed `dtype` argument to `AnnData()` (PR #48).
+* `scgpt_zeroshot`: pin `anndata<0.12`, `pandas<3` and `zarr<3`. scGPT still passes the removed `dtype` argument to `AnnData()` (PR #48).
 
 # task_label_projection 2.0.0
 
