@@ -447,9 +447,9 @@ FROM openproblems/base_pytorch_nvidia:1
 ENTRYPOINT []
 RUN git clone https://github.com/bowang-lab/scGPT && pip install gdown && cd scGPT && pip install -e .
 LABEL org.opencontainers.image.description="Companion container for running component methods scgpt_zeroshot"
-LABEL org.opencontainers.image.created="2026-09-22T19:18:05Z"
+LABEL org.opencontainers.image.created="2026-12-04T15:09:17Z"
 LABEL org.opencontainers.image.source="https://github.com/bowang-lab/scGPT"
-LABEL org.opencontainers.image.revision="f37b6048a071ee81280b05e4b5c582903fa6287b"
+LABEL org.opencontainers.image.revision="82873b27b1019fc084e429ff2214a559e14be766"
 LABEL org.opencontainers.image.version="build_main"
 
 VIASHDOCKER

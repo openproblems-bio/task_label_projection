@@ -3438,7 +3438,7 @@ meta = [
           "hightime",
           "highmem",
           "midcpu",
-          "biggpu",
+          "hugegpu",
           "midsharedmem"
         ],
         "tag" : "$id"
@@ -3489,8 +3489,9 @@ meta = [
     "engine" : "docker",
     "output" : "target/nextflow/methods/scgpt_finetuned",
     "viash_version" : "0.9.7",
-    "git_commit" : "f37b6048a071ee81280b05e4b5c582903fa6287b",
-    "git_remote" : "https://github.com/openproblems-bio/task_label_projection"
+    "git_commit" : "82873b27b1019fc084e429ff2214a559e14be766",
+    "git_remote" : "https://github.com/openproblems-bio/task_label_projection",
+    "git_tag" : "v2.1.0-rc1-4-g82873b2"
   },
   "package_config" : {
     "name" : "task_label_projection",
@@ -4538,7 +4539,7 @@ meta["defaults"] = [
     "hightime",
     "highmem",
     "midcpu",
-    "biggpu",
+    "hugegpu",
     "midsharedmem"
   ],
   "tag" : "$id"

@@ -451,13 +451,13 @@ RUN apt-get update && \
 
 RUN pip uninstall -y apex || true
 RUN pip install --upgrade pip && \
-  pip install --upgrade --no-cache-dir "pyarrow<15.0.0a0,>=14.0.1" "huggingface_hub" "transformers==4.46"
+  pip install --upgrade --no-cache-dir "pyarrow<15.0.0a0,>=14.0.1" "huggingface_hub" "transformers==4.46" "pandas<3"
 
 RUN GIT_LFS_SKIP_SMUDGE=1 git clone --depth=1 https://huggingface.co/ctheodoris/Geneformer /tmp/Geneformer && pip install /tmp/Geneformer && rm -rf /tmp/Geneformer
 LABEL org.opencontainers.image.description="Companion container for running component methods geneformer"
-LABEL org.opencontainers.image.created="2026-09-22T19:18:05Z"
+LABEL org.opencontainers.image.created="2026-12-04T15:09:18Z"
 LABEL org.opencontainers.image.source="https://huggingface.co/ctheodoris/Geneformer"
-LABEL org.opencontainers.image.revision="f37b6048a071ee81280b05e4b5c582903fa6287b"
+LABEL org.opencontainers.image.revision="82873b27b1019fc084e429ff2214a559e14be766"
 LABEL org.opencontainers.image.version="build_main"
 
 VIASHDOCKER

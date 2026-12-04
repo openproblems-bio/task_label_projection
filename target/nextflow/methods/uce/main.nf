@@ -3368,10 +3368,10 @@ meta = [
       "id" : "nextflow",
       "directives" : {
         "label" : [
-          "hightime",
+          "veryhightime",
           "veryhighmem",
           "midcpu",
-          "biggpu"
+          "hugegpu"
         ],
         "tag" : "$id"
       },
@@ -3429,8 +3429,9 @@ meta = [
     "engine" : "docker",
     "output" : "target/nextflow/methods/uce",
     "viash_version" : "0.9.7",
-    "git_commit" : "f37b6048a071ee81280b05e4b5c582903fa6287b",
-    "git_remote" : "https://github.com/openproblems-bio/task_label_projection"
+    "git_commit" : "82873b27b1019fc084e429ff2214a559e14be766",
+    "git_remote" : "https://github.com/openproblems-bio/task_label_projection",
+    "git_tag" : "v2.1.0-rc1-4-g82873b2"
   },
   "package_config" : {
     "name" : "task_label_projection",
@@ -3693,6 +3694,7 @@ model_args = {
     "skip": True,
     "filter": False,  # Turn this off to get embedding for all cells
     "name": "input",
+    "name_test": "input_test",
     "offset_pkl_path": os.path.join(model_dir, "species_offsets.pkl"),
     "spec_chrom_csv_path": os.path.join(model_dir, "species_chrom.csv"),
     "pe_idx_path": os.path.join(work_dir.name, "input_pe_row_idxs.pt"),
@@ -3817,19 +3819,19 @@ print("\\\\n>>> Generating test data indexes...", flush=True)
 pe_row_idxs, dataset_chroms, dataset_pos = adata_path_to_prot_chrom_starts(
     processed_test, species, spec_pe_genes, gene_to_chrom_pos, offset
 )
-torch.save({model_args["name"]: pe_row_idxs}, model_args["pe_idx_path"])
+torch.save({model_args["name_test"]: pe_row_idxs}, model_args["pe_idx_path"])
 with open(model_args["chroms_path"], "wb+") as f:
-    pickle.dump({model_args["name"]: dataset_chroms}, f)
+    pickle.dump({model_args["name_test"]: dataset_chroms}, f)
 with open(model_args["starts_path"], "wb+") as f:
-    pickle.dump({model_args["name"]: dataset_pos}, f)
+    pickle.dump({model_args["name_test"]: dataset_pos}, f)
 
 print("\\\\n>>> Embedding test data...", flush=True)
 accelerator = Accelerator(project_dir=model_args["dir"])
 accelerator.wait_for_everyone()
-shapes_dict = {model_args["name"]: (num_cells, num_genes)}
+shapes_dict = {model_args["name_test"]: (num_cells, num_genes)}
 run_eval(
     adata=processed_test,
-    name=model_args["name"],
+    name=model_args["name_test"],
     pe_idx_path=model_args["pe_idx_path"],
     chroms_path=model_args["chroms_path"],
     starts_path=model_args["starts_path"],
@@ -3837,7 +3839,7 @@ run_eval(
     accelerator=accelerator,
     args=model_parameters,
 )
-embedded_test = ad.read_h5ad(os.path.join(model_args["dir"], "input_uce_adata.h5ad"))
+embedded_test = ad.read_h5ad(os.path.join(model_args["dir"], "input_test_uce_adata.h5ad"))
 print(embedded_test, flush=True)
 
 print("\\\\n>>> Classifying test data...", flush=True)
@@ -4248,10 +4250,10 @@ meta["defaults"] = [
     "tag" : "build_main"
   },
   "label" : [
-    "hightime",
+    "veryhightime",
     "veryhighmem",
     "midcpu",
-    "biggpu"
+    "hugegpu"
   ],
   "tag" : "$id"
 }'''),
