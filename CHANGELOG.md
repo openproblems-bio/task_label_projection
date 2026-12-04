@@ -1,5 +1,9 @@
 # task_label_projection 2.1.0
 
+## BUG FIXES
+
+* `accuracy` and `f1` accept both H5AD string arrays and categorical labels. Both metrics reject missing labels, including when a class is literally named `nan`.
+
 ## NEW FUNCTIONALITY
 
 * Add new method: CellMapper, which is a k-NN based approach to map cells across representations and can be used for label projection. Two versions are included here, one based on PCA or CCA embeddings (`linear`) and one based on an scvi embedding (`scvi`) (PR #22)
