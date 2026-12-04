@@ -50,4 +50,4 @@ runners:
   - type: executable
   - type: nextflow
     directives:
-      label: [midtime, highmem, midcpu, gpu]
+      label: [midtime, highmem, midcpu, biggpu]

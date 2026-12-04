@@ -63,6 +63,7 @@ engines:
           - pyarrow<15.0.0a0,>=14.0.1
           - huggingface_hub
           - transformers==4.46
+          - pandas<3
       - type: docker
         run: >-
           GIT_LFS_SKIP_SMUDGE=1 git clone --depth=1 https://huggingface.co/ctheodoris/Geneformer /tmp/Geneformer &&
@@ -73,4 +74,4 @@ runners:
   - type: executable
   - type: nextflow
     directives:
-      label: [hightime, highmem, midcpu, biggpu, midsharedmem]
+      label: [hightime, highmem, midcpu, hugegpu, midsharedmem]
