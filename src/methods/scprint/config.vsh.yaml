@@ -111,4 +111,4 @@ runners:
     # docker_run_args: --gpus all
   - type: nextflow
     directives:
-      label: [hightime, highmem, midcpu, gpu, highsharedmem]
+      label: [hightime, highmem, midcpu, hugegpu, highsharedmem]
