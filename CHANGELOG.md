@@ -30,6 +30,8 @@
 
 * `uce`: embed the test cells instead of the first training cells. The test pass read the training counts, so UCE scored at chance level in every previous release (PR #47).
 
+* `geneformer`: pin `pandas<3`. The `openproblems/base_pytorch_nvidia:1` image now ships pandas 3, which breaks Geneformer's tokenizer (PR #47).
+
 # task_label_projection 2.0.0
 
 A major update to the OpenProblems framework, switching from a Python-based framework to a Viash + Nextflow-based framework. This update features the same concepts as the previous version, but with a new implementation that is more flexible, scalable, and maintainable.
