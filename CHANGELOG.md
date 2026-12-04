@@ -1,4 +1,4 @@
-# task_label_projection devel
+# task_label_projection 2.1.0
 
 ## NEW FUNCTIONALITY
 
@@ -21,6 +21,14 @@
 * Update scPRINT to use latest stable version (2.3.5) with compatible dependencies and fixed installation method (PR #25)
 
 * Update Viash version to v0.9.4 (PR #23)
+
+* Fix `scprint`, `scgpt_zeroshot`, `scgpt_finetuned` and `geneformer` failing on the larger datasets: embed in chunks, point triton at its bundled ptxas, add `scgpt_finetuned` defaults and bump resources (PR #37).
+
+* Run `geneformer`, `uce`, `scgpt_finetuned` and `scprint` with the new `hugegpu` label, bump `uce` to `veryhightime`, and move `scanvi_scarches` to `biggpu` for more host memory (PR #47).
+
+## BUG FIXES
+
+* `uce`: embed the test cells instead of the first training cells. The test pass read the training counts, so UCE scored at chance level in every previous release (PR #47).
 
 # task_label_projection 2.0.0
 
