@@ -12,7 +12,7 @@ arguments:
     default: "batch"
   - name: "--seed"
     type: "integer"
-    description: "A seed for the subsampling."
+    description: "A seed for selecting test batches, including zero. If omitted, the random generator is not reset."
     example: 123
   - name: "--num_test_batches"
     type: "integer"
