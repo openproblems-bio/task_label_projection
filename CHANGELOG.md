@@ -32,6 +32,10 @@
 
 * `geneformer`: pin `pandas<3`. The `openproblems/base_pytorch_nvidia:1` image now ships pandas 3, which breaks Geneformer's tokenizer (PR #47).
 
+* `accuracy`: compare labels as arrays. Predictions written with a newer anndata store their obs index as a string array, which made the pandas Series comparison fail (PR #48).
+
+* `scgpt_zeroshot`: pin `anndata<0.12` and `pandas<3`. scGPT still passes the removed `dtype` argument to `AnnData()` (PR #48).
+
 # task_label_projection 2.0.0
 
 A major update to the OpenProblems framework, switching from a Python-based framework to a Viash + Nextflow-based framework. This update features the same concepts as the previous version, but with a new implementation that is more flexible, scalable, and maintainable.
