@@ -8,7 +8,7 @@ arguments:
     default: "cell_type"
   - name: "--obs_batch"
     type: "string"
-    description: "Which .obs slot to use as batch covariate."
+    description: "Which .obs slot to use as batch covariate. Categorical order is retained; plain strings use lexicographically sorted categories. Missing values are not allowed."
     default: "batch"
   - name: "--seed"
     type: "integer"
@@ -16,7 +16,7 @@ arguments:
     example: 123
   - name: "--num_test_batches"
     type: "integer"
-    description: "Number of batches to use for testing."
+    description: "Number of observed batches to use for testing, at least one and leaving at least one for training. Unused categorical levels are ignored."
     default: 1
 resources:
   - type: python_script
@@ -27,6 +27,8 @@ test_resources:
     dest: resources_test/common/cxg_immune_cell_atlas
   - type: python_script
     path: /common/component_tests/run_and_check_output.py
+  - type: python_script
+    path: test_batches.py
 engines:
   - type: docker
     image: openproblems/base_python:1
