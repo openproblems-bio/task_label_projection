@@ -21,7 +21,7 @@ publish_dir: "$publish_dir"
 HERE
 
 tw launch https://github.com/openproblems-bio/task_label_projection.git \
-  --revision v2.1.0-rc1 \
+  --revision v2.1.0 \
   --pull-latest \
   --main-script target/nextflow/workflows/run_benchmark/main.nf \
   --workspace 53907369739130 \
