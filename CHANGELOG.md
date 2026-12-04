@@ -1,9 +1,5 @@
 # task_label_projection 2.1.0
 
-## BUG FIXES
-
-* `process_dataset`: honor an explicit seed of zero when selecting held-out batches, while retaining the existing behavior for nonzero and omitted seeds. Add deterministic regression checks and executable tests on a small categorical fixture.
-
 ## NEW FUNCTIONALITY
 
 * Add new method: CellMapper, which is a k-NN based approach to map cells across representations and can be used for label projection. Two versions are included here, one based on PCA or CCA embeddings (`linear`) and one based on an scvi embedding (`scvi`) (PR #22)
@@ -31,6 +27,8 @@
 * Run `geneformer`, `uce`, `scgpt_finetuned` and `scprint` with the new `hugegpu` label, bump `uce` to `veryhightime`, and move `scanvi_scarches` to `biggpu` for more host memory (PR #47).
 
 ## BUG FIXES
+
+* `process_dataset`: honor an explicit seed of zero when selecting held-out batches (PR #41).
 
 * `uce`: embed the test cells instead of the first training cells. The test pass read the training counts, so UCE scored at chance level in every previous release (PR #47).
 
