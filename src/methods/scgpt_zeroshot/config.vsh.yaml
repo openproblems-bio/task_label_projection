@@ -59,6 +59,11 @@ engines:
           git clone https://github.com/bowang-lab/scGPT &&
           pip install gdown &&
           cd scGPT && pip install -e .
+      - type: python
+        pypi:
+          - anndata<0.12
+          - pandas<3
+          - zarr<3
 
 runners:
   - type: executable
