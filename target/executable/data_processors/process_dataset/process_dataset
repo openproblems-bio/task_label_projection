@@ -446,9 +446,9 @@ function ViashDockerfile {
 FROM openproblems/base_python:1
 ENTRYPOINT []
 LABEL org.opencontainers.image.description="Companion container for running component data_processors process_dataset"
-LABEL org.opencontainers.image.created="2026-12-04T18:42:40Z"
+LABEL org.opencontainers.image.created="2026-12-04T18:47:46Z"
 LABEL org.opencontainers.image.source="https://github.com/openproblems-bio/task_label_projection"
-LABEL org.opencontainers.image.revision="986c4ed8627acb3fa2af64566e05fc3f6a4cc4e0"
+LABEL org.opencontainers.image.revision="0983196217742779b5f367f4972c4a324103f6ba"
 LABEL org.opencontainers.image.version="build_main"
 
 VIASHDOCKER
@@ -601,7 +601,8 @@ function ViashHelp {
   echo "    --seed"
   echo "        type: integer"
   echo "        example: 123"
-  echo "        A seed for the subsampling."
+  echo "        A seed for selecting test batches, including zero. If omitted, the"
+  echo "        random generator is not reset."
   echo ""
   echo "    --num_test_batches"
   echo "        type: integer"
@@ -1208,7 +1209,7 @@ sys.path.append(meta['resources_dir'])
 from subset_h5ad_by_format import subset_h5ad_by_format
 
 # set seed if need be
-if par["seed"]:
+if par["seed"] is not None:
     print(f">> Setting seed to {par['seed']}")
     random.seed(par["seed"])
 

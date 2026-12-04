@@ -451,9 +451,9 @@ RUN pip install --upgrade pip && \
 RUN pip install -U "jax[cuda12_pip]" -f https://storage.googleapis.com/jax-releases/jax_cuda_releases.html
 
 LABEL org.opencontainers.image.description="Companion container for running component methods scanvi_scarches"
-LABEL org.opencontainers.image.created="2026-12-04T18:42:39Z"
+LABEL org.opencontainers.image.created="2026-12-04T18:47:46Z"
 LABEL org.opencontainers.image.source="https://github.com/scverse/scvi-tools"
-LABEL org.opencontainers.image.revision="986c4ed8627acb3fa2af64566e05fc3f6a4cc4e0"
+LABEL org.opencontainers.image.revision="0983196217742779b5f367f4972c4a324103f6ba"
 LABEL org.opencontainers.image.version="build_main"
 
 VIASHDOCKER

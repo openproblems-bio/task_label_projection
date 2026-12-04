@@ -449,9 +449,9 @@ RUN Rscript -e 'options(warn = 2); if (!requireNamespace("BiocManager", quietly 
   Rscript -e 'options(warn = 2); if (!requireNamespace("SingleR", quietly = TRUE)) BiocManager::install("SingleR")'
 
 LABEL org.opencontainers.image.description="Companion container for running component methods singler"
-LABEL org.opencontainers.image.created="2026-12-04T18:42:38Z"
+LABEL org.opencontainers.image.created="2026-12-04T18:47:45Z"
 LABEL org.opencontainers.image.source="https://www.bioconductor.org/packages/release/bioc/html/SingleR.html"
-LABEL org.opencontainers.image.revision="986c4ed8627acb3fa2af64566e05fc3f6a4cc4e0"
+LABEL org.opencontainers.image.revision="0983196217742779b5f367f4972c4a324103f6ba"
 LABEL org.opencontainers.image.version="build_main"
 
 VIASHDOCKER

@@ -28,6 +28,8 @@
 
 ## BUG FIXES
 
+* `process_dataset`: `--seed 0` was ignored when selecting the held-out test batches (PR #49, based on #41).
+
 * `uce`: embed the test cells instead of the first training cells. The test pass read the training counts, so UCE scored at chance level in every previous release (PR #47).
 
 * `geneformer`: pin `pandas<3`. The `openproblems/base_pytorch_nvidia:1` image now ships pandas 3, which breaks Geneformer's tokenizer (PR #47).

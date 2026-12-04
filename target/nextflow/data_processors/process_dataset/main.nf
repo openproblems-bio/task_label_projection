@@ -3536,7 +3536,7 @@ meta = [
         {
           "type" : "integer",
           "name" : "--seed",
-          "description" : "A seed for the subsampling.",
+          "description" : "A seed for selecting test batches, including zero. If omitted, the random generator is not reset.",
           "example" : [
             123
           ],
@@ -3664,9 +3664,9 @@ meta = [
     "engine" : "docker",
     "output" : "target/nextflow/data_processors/process_dataset",
     "viash_version" : "0.9.7",
-    "git_commit" : "986c4ed8627acb3fa2af64566e05fc3f6a4cc4e0",
+    "git_commit" : "0983196217742779b5f367f4972c4a324103f6ba",
     "git_remote" : "https://github.com/openproblems-bio/task_label_projection",
-    "git_tag" : "v2.1.0-rc1-5-g986c4ed"
+    "git_tag" : "v2.1.0-rc1-6-g0983196"
   },
   "package_config" : {
     "name" : "task_label_projection",
@@ -3848,7 +3848,7 @@ sys.path.append(meta['resources_dir'])
 from subset_h5ad_by_format import subset_h5ad_by_format
 
 # set seed if need be
-if par["seed"]:
+if par["seed"] is not None:
     print(f">> Setting seed to {par['seed']}")
     random.seed(par["seed"])
 
