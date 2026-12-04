@@ -3417,9 +3417,9 @@ meta = [
     "engine" : "docker",
     "output" : "target/nextflow/metrics/accuracy",
     "viash_version" : "0.9.7",
-    "git_commit" : "82873b27b1019fc084e429ff2214a559e14be766",
+    "git_commit" : "986c4ed8627acb3fa2af64566e05fc3f6a4cc4e0",
     "git_remote" : "https://github.com/openproblems-bio/task_label_projection",
-    "git_tag" : "v2.1.0-rc1-4-g82873b2"
+    "git_tag" : "v2.1.0-rc1-5-g986c4ed"
   },
   "package_config" : {
     "name" : "task_label_projection",
@@ -3603,7 +3603,7 @@ input_solution.obs["label"] = encoder.transform(input_solution.obs["label"])
 input_prediction.obs["label_pred"] = encoder.transform(input_prediction.obs["label_pred"])
 
 print("Compute prediction accuracy", flush=True)
-accuracy = np.mean(input_solution.obs["label"] == input_prediction.obs["label_pred"])
+accuracy = np.mean(input_solution.obs["label"].to_numpy() == input_prediction.obs["label_pred"].to_numpy())
 
 print("Create output data", flush=True)
 output = ad.AnnData(

@@ -449,9 +449,9 @@ RUN pip install --upgrade pip && \
   pip install --upgrade --no-cache-dir "scikit-learn"
 
 LABEL org.opencontainers.image.description="Companion container for running component metrics accuracy"
-LABEL org.opencontainers.image.created="2026-12-04T15:09:17Z"
+LABEL org.opencontainers.image.created="2026-12-04T18:42:39Z"
 LABEL org.opencontainers.image.source="https://github.com/openproblems-bio/task_label_projection"
-LABEL org.opencontainers.image.revision="82873b27b1019fc084e429ff2214a559e14be766"
+LABEL org.opencontainers.image.revision="986c4ed8627acb3fa2af64566e05fc3f6a4cc4e0"
 LABEL org.opencontainers.image.version="build_main"
 
 VIASHDOCKER
@@ -1099,7 +1099,7 @@ input_solution.obs["label"] = encoder.transform(input_solution.obs["label"])
 input_prediction.obs["label_pred"] = encoder.transform(input_prediction.obs["label_pred"])
 
 print("Compute prediction accuracy", flush=True)
-accuracy = np.mean(input_solution.obs["label"] == input_prediction.obs["label_pred"])
+accuracy = np.mean(input_solution.obs["label"].to_numpy() == input_prediction.obs["label_pred"].to_numpy())
 
 print("Create output data", flush=True)
 output = ad.AnnData(
