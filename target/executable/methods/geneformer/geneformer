@@ -455,9 +455,9 @@ RUN pip install --upgrade pip && \
 
 RUN GIT_LFS_SKIP_SMUDGE=1 git clone --depth=1 https://huggingface.co/ctheodoris/Geneformer /tmp/Geneformer && pip install /tmp/Geneformer && rm -rf /tmp/Geneformer
 LABEL org.opencontainers.image.description="Companion container for running component methods geneformer"
-LABEL org.opencontainers.image.created="2026-12-04T20:08:40Z"
+LABEL org.opencontainers.image.created="2026-12-05T19:35:42Z"
 LABEL org.opencontainers.image.source="https://huggingface.co/ctheodoris/Geneformer"
-LABEL org.opencontainers.image.revision="0983196217742779b5f367f4972c4a324103f6ba"
+LABEL org.opencontainers.image.revision="bb27cf1645e504e5b25c6e9478303a01bec4f83e"
 LABEL org.opencontainers.image.version="2.1.0"
 
 VIASHDOCKER

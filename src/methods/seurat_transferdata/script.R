@@ -1,6 +1,6 @@
 cat(">> Loading dependencies\n")
 library(Matrix, warn.conflicts = FALSE)
-library(anndata, warn.conflicts = FALSE)
+library(anndataR, warn.conflicts = FALSE)
 requireNamespace("Seurat", quietly = TRUE)
 library(magrittr, warn.conflicts = FALSE)
 
@@ -45,7 +45,7 @@ anndataToSeurat <- function(adata) {
   # set embedding
   # could add loadings and stdev
   X_pca <- adata$obsm[["X_pca"]]
-  dimnames(X_pca) <- list(rownames(adata), paste0("PC_", seq_len(ncol(X_pca))))
+  dimnames(X_pca) <- list(adata$obs_names, paste0("PC_", seq_len(ncol(X_pca))))
   embed <- SeuratObject::CreateDimReducObject(
     embeddings = X_pca,
     key = "PC_"
@@ -79,7 +79,7 @@ query <- Seurat::TransferData(
 )
 
 cat(">> Create output data\n")
-output <- anndata::AnnData(
+output <- AnnData(
   obs = data.frame(
     row.names = input_test$obs_names,
     label_pred = query$predicted.labels
@@ -88,8 +88,7 @@ output <- anndata::AnnData(
     method_id = meta$name,
     dataset_id = input_test$uns[["dataset_id"]],
     normalization_id = input_test$uns[["normalization_id"]]
-  ),
-  shape = c(input_test$n_obs, 0L)
+  )
 )
 
 cat(">> Write output to file\n")

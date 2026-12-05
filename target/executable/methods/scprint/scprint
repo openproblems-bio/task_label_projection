@@ -459,9 +459,9 @@ RUN pip install --upgrade pip && \
   python -c 'from scdataloader.utils import populate_my_ontology; populate_my_ontology()'
 
 LABEL org.opencontainers.image.description="Companion container for running component methods scprint"
-LABEL org.opencontainers.image.created="2026-12-04T20:08:39Z"
+LABEL org.opencontainers.image.created="2026-12-05T19:35:41Z"
 LABEL org.opencontainers.image.source="https://github.com/cantinilab/scPRINT"
-LABEL org.opencontainers.image.revision="0983196217742779b5f367f4972c4a324103f6ba"
+LABEL org.opencontainers.image.revision="bb27cf1645e504e5b25c6e9478303a01bec4f83e"
 LABEL org.opencontainers.image.version="2.1.0"
 
 VIASHDOCKER

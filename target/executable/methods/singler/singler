@@ -449,9 +449,9 @@ RUN Rscript -e 'options(warn = 2); if (!requireNamespace("BiocManager", quietly 
   Rscript -e 'options(warn = 2); if (!requireNamespace("SingleR", quietly = TRUE)) BiocManager::install("SingleR")'
 
 LABEL org.opencontainers.image.description="Companion container for running component methods singler"
-LABEL org.opencontainers.image.created="2026-12-04T20:08:39Z"
+LABEL org.opencontainers.image.created="2026-12-05T19:35:41Z"
 LABEL org.opencontainers.image.source="https://www.bioconductor.org/packages/release/bioc/html/SingleR.html"
-LABEL org.opencontainers.image.revision="0983196217742779b5f367f4972c4a324103f6ba"
+LABEL org.opencontainers.image.revision="bb27cf1645e504e5b25c6e9478303a01bec4f83e"
 LABEL org.opencontainers.image.version="2.1.0"
 
 VIASHDOCKER
@@ -1054,7 +1054,7 @@ trap clean_up EXIT
 trap interrupt INT SIGINT
 cat > "\$tempscript" << 'VIASHMAIN'
 cat(">> Loading dependencies\\n")
-library(anndata, warn.conflicts = FALSE)
+library(anndataR, warn.conflicts = FALSE)
 requireNamespace("SingleR", quietly = TRUE)
 library(Matrix, warn.conflicts = FALSE)
 
@@ -1121,7 +1121,7 @@ pred <- SingleR::SingleR(
 )
 
 cat(">> Create output data\\n")
-output <- anndata::AnnData(
+output <- AnnData(
   obs = data.frame(
     row.names = input_test\$obs_names,
     label_pred = pred\$labels
@@ -1130,8 +1130,7 @@ output <- anndata::AnnData(
     method_id = meta\$name,
     dataset_id = input_test\$uns[["dataset_id"]],
     normalization_id = input_test\$uns[["normalization_id"]]
-  ),
-  shape = c(input_test\$n_obs, 0L)
+  )
 )
 
 cat(">> Write output to file\\n")

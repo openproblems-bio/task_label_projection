@@ -26,7 +26,11 @@
 
 * Run `geneformer`, `uce`, `scgpt_finetuned` and `scprint` with the new `hugegpu` label, bump `uce` to `veryhightime`, and move `scanvi_scarches` to `biggpu` for more host memory (PR #47).
 
+* Bump `geneformer` to `veryhightime`, as it hit the 8 h walltime on `dkd` (PR #50).
+
 ## BUG FIXES
+
+* `singler`, `seurat_transferdata`: migrate from the CRAN `anndata` package to `anndataR`. `openproblems/base_r:1` no longer ships `anndata`, so both methods failed on every dataset (PR #50).
 
 * `process_dataset`: `--seed 0` was ignored when selecting the held-out test batches (PR #49, based on #41).
 

@@ -3482,9 +3482,9 @@ meta = [
     "engine" : "docker",
     "output" : "target/nextflow/methods/cellmapper_linear",
     "viash_version" : "0.9.7",
-    "git_commit" : "0983196217742779b5f367f4972c4a324103f6ba",
+    "git_commit" : "bb27cf1645e504e5b25c6e9478303a01bec4f83e",
     "git_remote" : "https://github.com/openproblems-bio/task_label_projection",
-    "git_tag" : "v2.1.0-rc1-6-g0983196"
+    "git_tag" : "v2.1.0-rc1-7-gbb27cf1"
   },
   "package_config" : {
     "name" : "task_label_projection",

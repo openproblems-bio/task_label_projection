@@ -449,9 +449,9 @@ RUN Rscript -e 'options(warn = 2); if (!requireNamespace("remotes", quietly = TR
   Rscript -e 'options(warn = 2); remotes::install_cran(c("Matrix>=1.5.3", "Seurat", "rlang"), repos = "https://cran.rstudio.com")'
 
 LABEL org.opencontainers.image.description="Companion container for running component methods seurat_transferdata"
-LABEL org.opencontainers.image.created="2026-12-04T20:08:40Z"
+LABEL org.opencontainers.image.created="2026-12-05T19:35:42Z"
 LABEL org.opencontainers.image.source="https://github.com/satijalab/seurat"
-LABEL org.opencontainers.image.revision="0983196217742779b5f367f4972c4a324103f6ba"
+LABEL org.opencontainers.image.revision="bb27cf1645e504e5b25c6e9478303a01bec4f83e"
 LABEL org.opencontainers.image.version="2.1.0"
 
 VIASHDOCKER
@@ -1059,7 +1059,7 @@ trap interrupt INT SIGINT
 cat > "\$tempscript" << 'VIASHMAIN'
 cat(">> Loading dependencies\\n")
 library(Matrix, warn.conflicts = FALSE)
-library(anndata, warn.conflicts = FALSE)
+library(anndataR, warn.conflicts = FALSE)
 requireNamespace("Seurat", quietly = TRUE)
 library(magrittr, warn.conflicts = FALSE)
 
@@ -1134,7 +1134,7 @@ anndataToSeurat <- function(adata) {
   # set embedding
   # could add loadings and stdev
   X_pca <- adata\$obsm[["X_pca"]]
-  dimnames(X_pca) <- list(rownames(adata), paste0("PC_", seq_len(ncol(X_pca))))
+  dimnames(X_pca) <- list(adata\$obs_names, paste0("PC_", seq_len(ncol(X_pca))))
   embed <- SeuratObject::CreateDimReducObject(
     embeddings = X_pca,
     key = "PC_"
@@ -1168,7 +1168,7 @@ query <- Seurat::TransferData(
 )
 
 cat(">> Create output data\\n")
-output <- anndata::AnnData(
+output <- AnnData(
   obs = data.frame(
     row.names = input_test\$obs_names,
     label_pred = query\$predicted.labels
@@ -1177,8 +1177,7 @@ output <- anndata::AnnData(
     method_id = meta\$name,
     dataset_id = input_test\$uns[["dataset_id"]],
     normalization_id = input_test\$uns[["normalization_id"]]
-  ),
-  shape = c(input_test\$n_obs, 0L)
+  )
 )
 
 cat(">> Write output to file\\n")
