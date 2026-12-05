@@ -30,6 +30,7 @@ engines:
     setup:
       - type: r
         cran: [ Matrix>=1.5.3, Seurat, rlang ]
+        bioc: [ anndataR ]
 runners:
   - type: executable
   - type: nextflow

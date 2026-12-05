@@ -1,5 +1,5 @@
 cat(">> Loading dependencies\n")
-library(anndata, warn.conflicts = FALSE)
+library(anndataR, warn.conflicts = FALSE)
 requireNamespace("SingleR", quietly = TRUE)
 library(Matrix, warn.conflicts = FALSE)
 
@@ -36,7 +36,7 @@ pred <- SingleR::SingleR(
 )
 
 cat(">> Create output data\n")
-output <- anndata::AnnData(
+output <- AnnData(
   obs = data.frame(
     row.names = input_test$obs_names,
     label_pred = pred$labels
@@ -45,8 +45,7 @@ output <- anndata::AnnData(
     method_id = meta$name,
     dataset_id = input_test$uns[["dataset_id"]],
     normalization_id = input_test$uns[["normalization_id"]]
-  ),
-  shape = c(input_test$n_obs, 0L)
+  )
 )
 
 cat(">> Write output to file\n")
