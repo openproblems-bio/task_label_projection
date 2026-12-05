@@ -22,7 +22,7 @@ engines:
     image: openproblems/base_r:1
     setup:
       - type: r
-        bioc: [SingleR, anndataR]
+        bioc: [SingleR]
 runners:
   - type: executable
   - type: nextflow
