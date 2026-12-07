@@ -6,6 +6,9 @@ info:
     summary: A label projection metric.
     description: |
       A metric for evaluating predicted labels.
+      Solution and prediction inputs must contain at least one cell, have unique
+      observation names in the same order, and declare matching dataset_id and
+      normalization_id metadata. Invalid pairs are rejected before scoring.
 arguments:
   - name: "--input_solution"
     __merge__: file_solution.yaml
@@ -26,3 +29,5 @@ test_resources:
     path: /common/component_tests/check_config.py
   - type: python_script
     path: /common/component_tests/run_and_check_output.py
+  - type: python_script
+    path: /src/metrics/test_input_pairs.py
