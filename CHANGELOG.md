@@ -1,5 +1,9 @@
 # task_label_projection 2.1.0
 
+## BUG FIXES
+
+* `process_dataset` samples only observed batch categories and accepts plain string batches in lexicographic order. It preserves existing categorical order and rejects missing batches or holdout sizes that leave an empty training or test partition.
+
 ## NEW FUNCTIONALITY
 
 * Add new method: CellMapper, which is a k-NN based approach to map cells across representations and can be used for label projection. Two versions are included here, one based on PCA or CCA embeddings (`linear`) and one based on an scvi embedding (`scvi`) (PR #22)
