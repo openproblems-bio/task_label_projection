@@ -6,10 +6,12 @@ import pandas as pd
 par = {
     'input_train': 'resources_test/task_label_projection/cxg_immune_cell_atlas/train.h5ad',
     'input_test': 'resources_test/task_label_projection/cxg_immune_cell_atlas/test.h5ad',
-    'output': 'output.h5ad'
+    'input_solution': 'resources_test/task_label_projection/cxg_immune_cell_atlas/solution.h5ad',
+    'output': 'output.h5ad',
+    'seed': None
 }
 meta = {
-    'name': 'foo'
+    'name': 'random_labels'
 }
 ## VIASH END
 
@@ -22,7 +24,10 @@ label_distribution = input_train.obs.label.value_counts()
 label_distribution = label_distribution / label_distribution.sum()
 
 print("Create prediction object", flush=True)
-label_pred = np.random.choice(
+# Keep the existing global stream when no seed is requested. A local seeded
+# generator makes explicit draws repeatable without resetting ambient state.
+rng = np.random if par["seed"] is None else np.random.RandomState(par["seed"])
+label_pred = rng.choice(
     label_distribution.index,
     size=input_test.n_obs,
     replace=True,

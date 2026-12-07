@@ -2,7 +2,10 @@ __merge__: /src/api/comp_control_method.yaml
 name: "random_labels"
 label: Random Labels
 summary: "a negative control, where the labels are randomly predicted."
-description: "A negative control, where the labels are randomly predicted without training the data."
+description: |
+  A negative control that samples labels with replacement according to their
+  frequencies in the training data. An optional seed makes a draw reproducible;
+  without a seed, the existing NumPy global random generator is used.
 info:
   v1:
     path: openproblems/tasks/label_projection/methods/baseline.py
@@ -10,9 +13,21 @@ info:
   preferred_normalization: counts
   variants:
     random_labels:
+arguments:
+  - name: "--seed"
+    type: "long"
+    description: "Optional seed for a local NumPy RandomState, from 0 to 4294967295. If omitted, use the incoming global random state without resetting it."
+    min: 0
+    max: 4294967295
+    example: 0
 resources:
   - type: python_script
     path: script.py
+test_resources:
+  - type: python_script
+    path: test_seed.py
+  - path: script.py
+    dest: random_labels_script.py
 engines:
   - type: docker
     image: openproblems/base_python:1
