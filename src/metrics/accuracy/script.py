@@ -1,4 +1,5 @@
 import numpy as np
+import pandas as pd
 import sklearn.preprocessing
 import anndata as ad
 
@@ -20,8 +21,10 @@ input_solution = ad.read_h5ad(par['input_solution'])
 assert (input_prediction.obs_names == input_solution.obs_names).all(), "obs_names not the same in prediction and solution inputs"
 
 print("Encode labels", flush=True)
-cats = list(input_solution.obs["label"].dtype.categories) + list(input_prediction.obs["label_pred"].dtype.categories)
-encoder = sklearn.preprocessing.LabelEncoder().fit(cats)
+labels = [*input_solution.obs["label"].unique(), *input_prediction.obs["label_pred"].unique()]
+if pd.isna(labels).any():
+    raise ValueError("Missing labels in solution or prediction")
+encoder = sklearn.preprocessing.LabelEncoder().fit(labels)
 input_solution.obs["label"] = encoder.transform(input_solution.obs["label"])
 input_prediction.obs["label_pred"] = encoder.transform(input_prediction.obs["label_pred"])
 
