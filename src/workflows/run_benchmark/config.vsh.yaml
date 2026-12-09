@@ -118,6 +118,7 @@ dependencies:
   - name: methods/uce
   - name: methods/cellmapper_linear
   - name: methods/cellmapper_scvi
+  - name: methods/observer_algebra
   - name: metrics/accuracy
   - name: metrics/f1
 
