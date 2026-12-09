@@ -20,6 +20,7 @@ methods = [
   scanvi_scarches,
   cellmapper_linear,
   cellmapper_scvi,
+  joint_scanvi_pro,
 
   scgpt_finetuned.run(
     args: [model: file("s3://openproblems-work/cache/scGPT_human.zip")]

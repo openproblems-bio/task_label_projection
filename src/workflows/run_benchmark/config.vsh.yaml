@@ -118,6 +118,7 @@ dependencies:
   - name: methods/uce
   - name: methods/cellmapper_linear
   - name: methods/cellmapper_scvi
+  - name: methods/joint_scanvi_pro
   - name: metrics/accuracy
   - name: metrics/f1
 
