@@ -1,3 +1,31 @@
+# task_label_projection (unreleased)
+
+Follows version 2.0.0 of the [task template](https://github.com/openproblems-bio/task_template): from S3 and h5ad files to LaminDB and AnnData zarr stores (openproblems-bio/task_template#30).
+
+## BREAKING CHANGES
+
+* All datasets, solutions and predictions are AnnData zarr stores (`*.anndata.zarr`) instead of h5ad files, and the metrics write their scores to a json file. Control methods and metrics only read `obs` and `uns` (PR_B, PR_C).
+
+* The test resources are stored in LaminDB instead of S3: the common test dataset `cxg_immune_cell_atlas` from `openproblems-bio/openproblems`, and the task's own, made by `scripts/create_test_resources/cxg_immune_cell_atlas.py`, from `openproblems-bio/openproblems-staging` (PR_B).
+
+* `run_benchmark`: write the results to one `--output_results` directory, with a `runs.yaml` that lists every run that was attempted, instead of five separate yaml outputs, and publish a `report/` next to it. Added `--component_uids`, `--store_steps` and `--metrics_include`/`--metrics_exclude` (PR_D).
+
+* Replaced the S3, Seqera Cloud and de.NBI shell scripts in `scripts/create_datasets`, `scripts/run_benchmark` and `scripts/sync_*.sh` with the uv scripts `scripts/create_resources/process_datasets.py`, `scripts/create_resources/collect_datasets.py` and `scripts/run_benchmark/run_full_denbi.py`, which run on de.NBI and publish to LaminDB. The datasets are the CELLxGENE census datasets in `datasets/scrnaseq/cellxgene_census/`, as before (PR_D).
+
+* Removed `src/workflows/run_benchmark/test.sh`, which read `state.yaml` files that nothing makes anymore; `scripts/run_benchmark/run_test_local.sh` runs the workflow on the test resources (PR_D).
+
+## MINOR CHANGES
+
+* Update `common` to the commit of task_template 2.0.0, `openproblems` to v2.2.0 instead of `build/main`, and the GitHub Actions to v7 (PR_A).
+
+## BUG FIXES
+
+* `geneformer`, `scgpt_finetuned`, `scgpt_zeroshot`, `scimilarity`, `scimilarity_knn`, `scprint`, `uce`: compare `dataset_organism` with the labels of the LaminDB common datasets (`Homo sapiens`, `Mus musculus`) instead of `homo_sapiens` and `mus_musculus`, which made them non-applicable on every dataset (PR_C).
+
+* `singler`, `seurat_transferdata`: write the prediction with Python anndata, as `anndataR::write_zarr()` writes the strings in `uns` so that Python reads them back as `"['singler']"` (scverse/anndataR#608) (PR_C).
+
+* `scgpt_zeroshot`: drop the `anndata<0.12` and `zarr<3` pins, which cannot read zarr v3, and build the embedding AnnData itself instead of with `embed_data(return_new_adata=True)` (PR_C).
+
 # task_label_projection 2.1.0
 
 ## NEW FUNCTIONALITY
