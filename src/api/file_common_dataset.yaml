@@ -1,10 +1,10 @@
 type: file
-example: "resources_test/common/cxg_immune_cell_atlas/dataset.h5ad"
+example: "resources_test/common/cxg_immune_cell_atlas/dataset.anndata.zarr"
 label: "Common Dataset"
 summary: A subset of the common dataset.
 info:
   format:
-    type: h5ad
+    type: anndata_zarr
     layers:
       - type: integer
         name: counts

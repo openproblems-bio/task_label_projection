@@ -54,9 +54,9 @@ description: |
 info:
   image: thumbnail.svg
   test_resources:
-    - type: s3
-      path: s3://openproblems-data/resources_test/common/cxg_immune_cell_atlas/
-      dest: resources_test/common/cxg_immune_cell_atlas
+    # a common dataset, created in https://github.com/openproblems-bio/datasets
+    - path: lamin://openproblems-bio/openproblems/artifact/UB9f26qBAQlddMA10000
+      dest: resources_test/common/cxg_immune_cell_atlas/dataset.anndata.zarr
     - type: s3
       path: s3://openproblems-data/resources_test/task_label_projection/
       dest: resources_test/task_label_projection
