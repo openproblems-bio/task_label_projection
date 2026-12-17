@@ -58,10 +58,10 @@ input_test_obs = input_test.obs.copy()
 
 print("\n>>> Preprocessing input data...", flush=True)
 # store organism ontology term id
-if input_train.uns["dataset_organism"] == "homo_sapiens":
+if input_train.uns["dataset_organism"] == "Homo sapiens":
     input_train.obs["organism_ontology_term_id"] = "NCBITaxon:9606"
     input_test.obs["organism_ontology_term_id"] = "NCBITaxon:9606"
-elif input_train.uns["dataset_organism"] == "mus_musculus":
+elif input_train.uns["dataset_organism"] == "Mus musculus":
     input_train.obs["organism_ontology_term_id"] = "NCBITaxon:10090"
     input_test.obs["organism_ontology_term_id"] = "NCBITaxon:10090"
 else:

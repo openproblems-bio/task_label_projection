@@ -60,7 +60,7 @@ print('Reading input files', flush=True)
 input_train = ad.read_zarr(par['input_train'])
 input_test = ad.read_zarr(par['input_test'])
 
-if input_train.uns["dataset_organism"] != "homo_sapiens":
+if input_train.uns["dataset_organism"] != "Homo sapiens":
   exit_non_applicable(
     f"scGPT can only be used with human data "
     f"(dataset_organism is \"{input_train.uns['dataset_organism']}\")"

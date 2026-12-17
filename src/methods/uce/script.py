@@ -53,9 +53,9 @@ print(f"Training H5AD file: '{par['input_train']}'", flush=True)
 input_train = ad.read_zarr(par["input_train"])
 print(input_train, flush=True)
 
-if input_train.uns["dataset_organism"] == "homo_sapiens":
+if input_train.uns["dataset_organism"] == "Homo sapiens":
     species = "human"
-elif input_train.uns["dataset_organism"] == "mus_musculus":
+elif input_train.uns["dataset_organism"] == "Mus musculus":
     species = "mouse"
 else:
     raise ValueError(

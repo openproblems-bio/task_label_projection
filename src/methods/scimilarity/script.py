@@ -32,7 +32,7 @@ print(f"Training H5AD file: '{par['input_train']}'", flush=True)
 input_train = ad.read_zarr(par['input_train'])
 print(input_train, flush=True)
 
-if input_train.uns["dataset_organism"] != "homo_sapiens":
+if input_train.uns["dataset_organism"] != "Homo sapiens":
     exit_non_applicable(
         f"SCimilarity can only be used with human data "
         f"(dataset_organism == \"{input_train.uns['dataset_organism']}\")"

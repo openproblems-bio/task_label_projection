@@ -35,7 +35,7 @@ input_test = ad.read_zarr(par["input_test"])
 # which anndata only writes when allowed to
 ad.settings.allow_write_nullable_strings = True
 
-if input_train.uns["dataset_organism"] != "homo_sapiens":
+if input_train.uns["dataset_organism"] != "Homo sapiens":
     exit_non_applicable(
         f"Geneformer can only be used with human data "
         f"(dataset_organism == '{input_train.uns['dataset_organism']}')"
