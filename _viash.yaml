@@ -57,9 +57,10 @@ info:
     # a common dataset, created in https://github.com/openproblems-bio/datasets
     - path: lamin://openproblems-bio/openproblems/artifact/UB9f26qBAQlddMA10000
       dest: resources_test/common/cxg_immune_cell_atlas/dataset.anndata.zarr
-    - type: s3
-      path: s3://openproblems-data/resources_test/task_label_projection/
-      dest: resources_test/task_label_projection
+    # created by scripts/create_test_resources/cxg_immune_cell_atlas.py
+    - path: lamin://openproblems-bio/openproblems-staging/collection/FgJGsypdxFo8NoX70000
+      dest: resources_test/task_label_projection/cxg_immune_cell_atlas
+      strip_prefix: resources_test/task_label_projection/cxg_immune_cell_atlas/
 
 authors:
   - name: "Nikolay Markov"
