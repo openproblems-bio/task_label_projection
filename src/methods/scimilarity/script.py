@@ -12,9 +12,9 @@ from scipy.optimize import linear_sum_assignment
 
 ## VIASH START
 par = {
-    'input_train': 'resources_test/task_label_projection/cxg_immune_cell_atlas/train.h5ad',
-    'input_test': 'resources_test/task_label_projection/cxg_immune_cell_atlas/test.h5ad',
-    "output": "output.h5ad",
+    'input_train': 'resources_test/task_label_projection/cxg_immune_cell_atlas/train.anndata.zarr',
+    'input_test': 'resources_test/task_label_projection/cxg_immune_cell_atlas/test.anndata.zarr',
+    "output": "output.anndata.zarr",
     "model": "model_v1.1",
 }
 meta = {
@@ -29,7 +29,7 @@ print(f"====== SCimilarity version {scimilarity.__version__} ======", flush=True
 
 print("\n>>> Reading training data...", flush=True)
 print(f"Training H5AD file: '{par['input_train']}'", flush=True)
-input_train = ad.read_h5ad(par['input_train'])
+input_train = ad.read_zarr(par['input_train'])
 print(input_train, flush=True)
 
 if input_train.uns["dataset_organism"] != "homo_sapiens":
@@ -40,7 +40,7 @@ if input_train.uns["dataset_organism"] != "homo_sapiens":
 
 print("\n>>> Reading test data...", flush=True)
 print(f"Test H5AD file: '{par['input_test']}'", flush=True)
-input_test = ad.read_h5ad(par['input_test'])
+input_test = ad.read_zarr(par['input_test'])
 print(input_test, flush=True)
 
 if os.path.isdir(par["model"]):
@@ -222,7 +222,7 @@ print(output, flush=True)
 
 print("\n>>> Writing output to file...", flush=True)
 print(f"Output H5AD file: '{par['output']}'", flush=True)
-output.write_h5ad(par["output"], compression="gzip")
+output.write_zarr(par["output"])
 
 if model_temp is not None:
     print("\n>>> Cleaning up temporary directories...", flush=True)

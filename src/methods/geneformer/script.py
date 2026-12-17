@@ -15,9 +15,9 @@ from transformers import BertForSequenceClassification, Trainer
 
 ## VIASH START
 par = {
-    "input_train": "resources_test/task_label_projection/cxg_immune_cell_atlas/train.h5ad",
-    "input_test": "resources_test/task_label_projection/cxg_immune_cell_atlas/test.h5ad",
-    "output": "output.h5ad",
+    "input_train": "resources_test/task_label_projection/cxg_immune_cell_atlas/train.anndata.zarr",
+    "input_test": "resources_test/task_label_projection/cxg_immune_cell_atlas/test.anndata.zarr",
+    "output": "output.anndata.zarr",
     "model": "Geneformer-V2-316M",
 }
 meta = {"name": "geneformer"}
@@ -29,8 +29,11 @@ sys.path.append(meta["resources_dir"])
 from exit_codes import exit_non_applicable
 
 print(">>> Reading input files", flush=True)
-input_train = ad.read_h5ad(par["input_train"])
-input_test = ad.read_h5ad(par["input_test"])
+input_train = ad.read_zarr(par["input_train"])
+input_test = ad.read_zarr(par["input_test"])
+# with pandas<3, the obs names read from the zarr inputs are nullable strings,
+# which anndata only writes when allowed to
+ad.settings.allow_write_nullable_strings = True
 
 if input_train.uns["dataset_organism"] != "homo_sapiens":
     exit_non_applicable(
@@ -292,4 +295,4 @@ output = ad.AnnData(
         "normalization_id": input_test.uns["normalization_id"],
     },
 )
-output.write_h5ad(par["output"], compression="gzip")
+output.write_zarr(par["output"])

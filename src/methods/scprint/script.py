@@ -15,9 +15,9 @@ from scprint import scPrint
 
 ## VIASH START
 par = {
-    "input_train": "resources_test/task_label_projection/cxg_immune_cell_atlas/train.h5ad",
-    "input_test": "resources_test/task_label_projection/cxg_immune_cell_atlas/test.h5ad",
-    "output": "output.h5ad",
+    "input_train": "resources_test/task_label_projection/cxg_immune_cell_atlas/train.anndata.zarr",
+    "input_test": "resources_test/task_label_projection/cxg_immune_cell_atlas/test.anndata.zarr",
+    "output": "output.anndata.zarr",
     "model_name": "medium-v1.5",
     "model": None,
     "infer_matches": "direct",
@@ -50,8 +50,8 @@ def embed_in_chunks(embedder, model, adata, chunk_size):
 os.environ["PYTORCH_CUDA_ALLOC_CONF"] = "expandable_segments:True"
 
 print("\n>>> Reading input data...", flush=True)
-input_train = ad.read_h5ad(par["input_train"])
-input_test = ad.read_h5ad(par["input_test"])
+input_train = ad.read_zarr(par["input_train"])
+input_test = ad.read_zarr(par["input_test"])
 
 input_test_uns = input_test.uns.copy()
 input_test_obs = input_test.obs.copy()
@@ -281,6 +281,6 @@ output = ad.AnnData(
 )
 
 print("\n>>> Writing output AnnData to file...", flush=True)
-output.write_h5ad(par["output"], compression="gzip")
+output.write_zarr(par["output"])
 
 print("\n>>> Done!", flush=True)

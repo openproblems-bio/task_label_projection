@@ -7,9 +7,9 @@ import pandas as pd
 
 ## VIASH START
 par = {
-    'input_train': 'resources_test/task_label_projection/cxg_immune_cell_atlas/train.h5ad',
-    'input_test': 'resources_test/task_label_projection/cxg_immune_cell_atlas/test.h5ad',
-    'output': 'output.h5ad',
+    'input_train': 'resources_test/task_label_projection/cxg_immune_cell_atlas/train.anndata.zarr',
+    'input_test': 'resources_test/task_label_projection/cxg_immune_cell_atlas/test.anndata.zarr',
+    'output': 'output.anndata.zarr',
     'num_hvg': 2000
 }
 meta = {
@@ -18,8 +18,8 @@ meta = {
 ## VIASH END
 
 print("Load input data", flush=True)
-input_train = ad.read_h5ad(par['input_train'])
-input_test = ad.read_h5ad(par['input_test'])
+input_train = ad.read_zarr(par['input_train'])
+input_test = ad.read_zarr(par['input_test'])
 
 if par["num_hvg"]:
     print("Subsetting to HVG", flush=True)
@@ -75,4 +75,4 @@ output = ad.AnnData(
 )
 
 print("Write output to file", flush=True)
-output.write_h5ad(par["output"], compression="gzip")
+output.write_zarr(par["output"])
