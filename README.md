@@ -86,6 +86,17 @@ A subset of the common dataset.
 Example file:
 `resources_test/common/cxg_immune_cell_atlas/dataset.anndata.zarr`
 
+Description:
+
+The slots of a common scRNA-seq dataset that this task reads.
+
+A common dataset has more than these: the complete format is
+[`file_scrnaseq_dataset.yaml`](https://github.com/openproblems-bio/datasets/blob/main/src/api/file_scrnaseq_dataset.yaml)
+of `openproblems-bio/datasets` and the files it merges. Take the
+definition of a slot from there. A slot that is optional there and
+required here, such as `cell_type` and `batch`, restricts the task to
+the common datasets that have it.
+
 Format:
 
 <div class="small">
@@ -105,22 +116,22 @@ Data structure:
 
 | Slot | Type | Description |
 |:---|:---|:---|
-| `obs["cell_type"]` | `string` | Cell type information. |
-| `obs["batch"]` | `string` | Batch information. |
+| `obs["cell_type"]` | `string` | Classification of the cell type based on its characteristics and function within the tissue or organism. |
+| `obs["batch"]` | `string` | A batch identifier. This label is very context-dependent and may be a combination of the tissue, assay, donor, etc. |
 | `var["feature_id"]` | `string` | Unique identifier for the feature, usually a ENSEMBL gene id. |
 | `var["feature_name"]` | `string` | A human-readable name for the feature, usually a gene symbol. |
 | `var["hvg"]` | `boolean` | Whether or not the feature is considered to be a ‘highly variable gene’. |
-| `var["hvg_score"]` | `double` | A ranking of the features by hvg. |
+| `var["hvg_score"]` | `double` | A score for the feature indicating how highly variable it is. |
 | `obsm["X_pca"]` | `double` | The resulting PCA embedding. |
 | `layers["counts"]` | `integer` | Raw counts. |
-| `layers["normalized"]` | `double` | Normalized expression values. |
+| `layers["normalized"]` | `double` | Normalised expression values. |
 | `uns["dataset_id"]` | `string` | A unique identifier for the dataset. |
-| `uns["dataset_name"]` | `string` | Nicely formatted name. |
-| `uns["dataset_url"]` | `string` | (*Optional*) Link to the original source of the dataset. |
-| `uns["dataset_reference"]` | `string` | (*Optional*) Bibtex reference of the paper in which the dataset was published. |
+| `uns["dataset_name"]` | `string` | A human-readable name for the dataset. |
+| `uns["dataset_url"]` | `string` | Link to the record of the original data: the page of the repository, portal or vendor it was downloaded from. |
+| `uns["dataset_reference"]` | `string` | (*Optional*) Publications that describe the dataset: the DOI of each, such as `10.1038/s41587-023-01881-x`, or its complete BibTeX entry on one line, such as `@misc{key, title = {A title}, year = {2020}}`, when it has no DOI. |
 | `uns["dataset_summary"]` | `string` | Short description of the dataset. |
 | `uns["dataset_description"]` | `string` | Long description of the dataset. |
-| `uns["dataset_organism"]` | `string` | The organism of the sample in the dataset. |
+| `uns["dataset_organism"]` | `string` | The organism of every observation, such as `Mus musculus`, or `mixed` when the observations differ: then `obs.organism` says which each has. |
 | `uns["normalization_id"]` | `string` | Which normalization was used. |
 
 </div>
@@ -178,7 +189,7 @@ Data structure:
 | `layers["counts"]` | `integer` | Raw counts. |
 | `layers["normalized"]` | `double` | Normalized counts. |
 | `uns["dataset_id"]` | `string` | A unique identifier for the dataset. |
-| `uns["dataset_organism"]` | `string` | The organism of the sample in the dataset. |
+| `uns["dataset_organism"]` | `string` | The organism of every observation, such as `Mus musculus`, or `mixed` when the observations differ. |
 | `uns["normalization_id"]` | `string` | Which normalization was used. |
 
 </div>
@@ -218,7 +229,7 @@ Data structure:
 | `layers["counts"]` | `integer` | Raw counts. |
 | `layers["normalized"]` | `double` | Normalized counts. |
 | `uns["dataset_id"]` | `string` | A unique identifier for the dataset. |
-| `uns["dataset_organism"]` | `string` | The organism of the sample in the dataset. |
+| `uns["dataset_organism"]` | `string` | The organism of every observation, such as `Mus musculus`, or `mixed` when the observations differ. |
 | `uns["normalization_id"]` | `string` | Which normalization was used. |
 
 </div>
@@ -259,12 +270,12 @@ Data structure:
 | `layers["counts"]` | `integer` | Raw counts. |
 | `layers["normalized"]` | `double` | Normalized counts. |
 | `uns["dataset_id"]` | `string` | A unique identifier for the dataset. |
-| `uns["dataset_name"]` | `string` | Nicely formatted name. |
-| `uns["dataset_url"]` | `string` | (*Optional*) Link to the original source of the dataset. |
-| `uns["dataset_reference"]` | `string` | (*Optional*) Bibtex reference of the paper in which the dataset was published. |
+| `uns["dataset_name"]` | `string` | A human-readable name for the dataset. |
+| `uns["dataset_url"]` | `string` | Link to the record of the original data: the page of the repository, portal or vendor it was downloaded from. |
+| `uns["dataset_reference"]` | `string` | (*Optional*) Publications that describe the dataset: the DOI of each, such as `10.1038/s41587-023-01881-x`, or its complete BibTeX entry on one line, such as `@misc{key, title = {A title}, year = {2020}}`, when it has no DOI. |
 | `uns["dataset_summary"]` | `string` | Short description of the dataset. |
 | `uns["dataset_description"]` | `string` | Long description of the dataset. |
-| `uns["dataset_organism"]` | `string` | The organism of the sample in the dataset. |
+| `uns["dataset_organism"]` | `string` | The organism of every observation, such as `Mus musculus`, or `mixed` when the observations differ. |
 | `uns["normalization_id"]` | `string` | Which normalization was used. |
 
 </div>
