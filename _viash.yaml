@@ -52,6 +52,9 @@ description: |
 #       }
   
 info:
+  # The version of https://github.com/openproblems-bio/task_template this repository follows.
+  # MIGRATION.md in the template lists what to change to move to a later version.
+  task_template_version: 2.0.0
   image: thumbnail.svg
   test_resources:
     # a common dataset, created in https://github.com/openproblems-bio/datasets
