@@ -193,7 +193,7 @@ input_train = input_train[:, input_train.var["id_in_vocab"] >= 0]
 input_test.var["id_in_vocab"] = [
     1 if gene in vocab else -1 for gene in input_test.var["feature_name"]
 ]
-input_test = input_test[:, input_train.var["id_in_vocab"] >= 0]
+input_test = input_test[:, input_test.var["id_in_vocab"] >= 0]
 
 gene_ids_in_vocab = np.array(input_train.var["id_in_vocab"]) + np.array(
     input_test.var["id_in_vocab"]
