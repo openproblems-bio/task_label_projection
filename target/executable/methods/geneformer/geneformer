@@ -454,10 +454,15 @@ RUN pip install --upgrade pip && \
   pip install --upgrade --no-cache-dir "pyarrow<15.0.0a0,>=14.0.1" "huggingface_hub" "transformers==4.46" "pandas<3"
 
 RUN GIT_LFS_SKIP_SMUDGE=1 git clone --depth=1 https://huggingface.co/ctheodoris/Geneformer /tmp/Geneformer && pip install /tmp/Geneformer && rm -rf /tmp/Geneformer
+ENV ANNDATA_AUTO_SHARD_ZARR_V3=1
+ENV OMP_NUM_THREADS=4
+ENV OPENBLAS_NUM_THREADS=4
+ENV MKL_NUM_THREADS=4
+ENV NUMBA_NUM_THREADS=4
 LABEL org.opencontainers.image.description="Companion container for running component methods geneformer"
-LABEL org.opencontainers.image.created="2026-12-05T19:35:16Z"
+LABEL org.opencontainers.image.created="2026-12-18T13:25:12Z"
 LABEL org.opencontainers.image.source="https://huggingface.co/ctheodoris/Geneformer"
-LABEL org.opencontainers.image.revision="bb27cf1645e504e5b25c6e9478303a01bec4f83e"
+LABEL org.opencontainers.image.revision="8c1b4e99d4a16b98fb9ec46ad7a0f4086393d47e"
 LABEL org.opencontainers.image.version="build_main"
 
 VIASHDOCKER

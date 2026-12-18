@@ -25,3 +25,11 @@ This file contains the labels that are used in Nextflow executions on GitHub Act
 ## `labels_tw.config`
 
 This file contains the labels that are used in Nextflow executions on Seqera Cloud.
+
+## `labels_denbi.config`
+
+This file contains the labels that are used in Nextflow executions on the de.NBI cluster.
+
+## `lamin_denbi.config`
+
+Publishes the outputs of a run on the de.NBI cluster to LaminDB with nf-lamin, on top of `labels_denbi.config`. `launch()` in `helper_functions/lamin_helpers.py` adds the instance and the transform of the workflow, and puts the trace on the scratch volume of the cluster.

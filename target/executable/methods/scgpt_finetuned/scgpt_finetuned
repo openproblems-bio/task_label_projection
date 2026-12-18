@@ -446,10 +446,15 @@ function ViashDockerfile {
 FROM openproblems/base_pytorch_nvidia:1
 ENTRYPOINT []
 RUN git clone https://github.com/bowang-lab/scGPT && pip install gdown && cd scGPT && pip install -e .
+ENV ANNDATA_AUTO_SHARD_ZARR_V3=1
+ENV OMP_NUM_THREADS=4
+ENV OPENBLAS_NUM_THREADS=4
+ENV MKL_NUM_THREADS=4
+ENV NUMBA_NUM_THREADS=4
 LABEL org.opencontainers.image.description="Companion container for running component methods scgpt_finetuned"
-LABEL org.opencontainers.image.created="2026-12-05T19:35:16Z"
+LABEL org.opencontainers.image.created="2026-12-18T13:25:13Z"
 LABEL org.opencontainers.image.source="https://github.com/bowang-lab/scGPT"
-LABEL org.opencontainers.image.revision="bb27cf1645e504e5b25c6e9478303a01bec4f83e"
+LABEL org.opencontainers.image.revision="8c1b4e99d4a16b98fb9ec46ad7a0f4086393d47e"
 LABEL org.opencontainers.image.version="build_main"
 
 VIASHDOCKER

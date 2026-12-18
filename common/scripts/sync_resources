@@ -1,40 +1,32 @@
 #!/bin/bash
 
-repository="openproblems-bio/openproblems"
-version="ff8161ffc679c5027bf25dee8f080ab33c215137"
-component="project/sync_resources"
+# Download the test resources in `info.test_resources` of `_viash.yaml`, from LaminDB
+# (lamin:// uris) or AWS S3 (s3:// uris). Run from the root of the task repository.
+#
+# Needs uv or Docker: without uv, it runs in the uv container image.
 
-cache_dir="$HOME/.cache/openproblems/repos/$repository"
-executable_path="target/executable/${component}/$(basename ${component})"
-version_file="$HOME/.cache/openproblems/versions/${repository}/${component}/version.txt"
+set -e
 
-function get_repository {
-  if [ ! -d "$cache_dir" ]; then
-    mkdir -p "$cache_dir"
-    git clone https://github.com/${repository}.git "$cache_dir" > /dev/null
-  fi
-}
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
-function update_repository {
-  (cd "$cache_dir" && \
-    git fetch > /dev/null 2>&1 && \
-    git checkout "$version" > /dev/null 2>&1 && \
-    git pull > /dev/null 2>&1)
-}
+if command -v uv > /dev/null; then
+  UV=(uv)
+elif command -v docker > /dev/null; then
+  # share the cache of uv on the host, so the dependencies are only downloaded once
+  UV_CACHE="${XDG_CACHE_HOME:-$HOME/.cache}/uv"
+  mkdir -p "$UV_CACHE"
+  UV=(
+    docker run --rm
+    --user "$(id -u):$(id -g)"
+    -e HOME=/tmp -e UV_CACHE_DIR=/uv_cache -v "$UV_CACHE:/uv_cache"
+    -e LAMIN_API_KEY
+    -v "$PWD:$PWD" -w "$PWD"
+    ghcr.io/astral-sh/uv:0.13-python3.13-trixie-slim
+    uv
+  )
+else
+  echo "Error: syncing the test resources needs uv (https://docs.astral.sh/uv/getting-started/installation/) or Docker" >&2
+  exit 1
+fi
 
-function pull_image_if_version_changed {
-  if [ ! -d "$(dirname $version_file)" ]; then
-    mkdir -p "$(dirname $version_file)"
-  fi
-  if [ ! -f "$version_file" ] || [ "$(cat $version_file)" != "$version" ]; then
-    "${cache_dir}/${executable_path}" ---setup pull
-    echo "$version" > "$version_file"
-  fi
-}
-
-get_repository
-update_repository
-pull_image_if_version_changed
-
-# run the executable
-"${cache_dir}/${executable_path}" $@
+"${UV[@]}" run --script "$SCRIPT_DIR/../helper_functions/sync_resources.py" "$@"

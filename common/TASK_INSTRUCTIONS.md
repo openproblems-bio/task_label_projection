@@ -24,13 +24,13 @@ Check the [common_resources README](README.md) for more information.
 
 ## Test resources
 
-The OpenProblems team has provided test resources that can be used to develop the task. Download them into the `resources_test` folder with:
+The OpenProblems team has provided test resources that can be used to develop the task. Download them into the `resources_test` folder with the following command, which needs [uv](https://docs.astral.sh/uv/getting-started/installation/) or Docker:
 
 ```bash
 scripts/sync_resources.sh
 ```
 
-Which resources are synced is defined in the `info.test_resources` section of `_viash.yaml`. When your task requires new test resources, let the OP team know so they can be added to the s3 bucket.
+Which resources are synced is defined in the `info.test_resources` section of `_viash.yaml`, as `lamin://` or `s3://` uris. When your task requires new test resources, let the OP team know so they can be added.
 
 ## Next steps
 

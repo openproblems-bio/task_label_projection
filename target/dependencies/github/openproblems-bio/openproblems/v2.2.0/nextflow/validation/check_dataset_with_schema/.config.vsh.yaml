@@ -1,12 +1,12 @@
-name: "extract_uns_metadata"
-namespace: "utils"
-version: "build_main"
+name: "check_dataset_with_schema"
+namespace: "validation"
+version: "2.2.0"
 argument_groups:
 - name: "Inputs"
   arguments:
   - type: "file"
     name: "--input"
-    description: "An AnnData h5ad file or zarr store."
+    description: "An input file. Can be an AnnData .h5ad file or .zarr store."
     info: null
     must_exist: true
     create_parent: true
@@ -16,22 +16,23 @@ argument_groups:
     multiple_sep: ";"
   - type: "file"
     name: "--schema"
-    description: "An optional schema with which to annotate the output"
+    description: "A schema file for the input object."
     info: null
     must_exist: true
     create_parent: true
-    required: false
+    required: true
     direction: "input"
     multiple: false
     multiple_sep: ";"
-  - type: "integer"
-    name: "--uns_length_cutoff"
-    description: "The maximum length of the .uns metadata to extract. If a value in\
-      \ uns is a list or a dictionary with more elements than the provided cutoff,\
-      \ it will not be extracted."
+- name: "Arguments"
+  arguments:
+  - type: "boolean"
+    name: "--stop_on_error"
+    description: "Whether or not to stop with exit code 1 if the input file does not\
+      \ adhere to the schema."
     info: null
     default:
-    - 10
+    - false
     required: false
     direction: "input"
     multiple: false
@@ -40,10 +41,11 @@ argument_groups:
   arguments:
   - type: "file"
     name: "--output"
-    description: "A yaml file containing the metadata."
+    description: "If specified, this file will contain a structured log of which checks\
+      \ succeeded (or not)."
     info: null
     example:
-    - "output_meta.yaml"
+    - "checks.json"
     must_exist: true
     create_parent: true
     required: true
@@ -54,8 +56,9 @@ resources:
 - type: "python_script"
   path: "script.py"
   is_executable: true
-description: "Extract .uns metadata from an AnnData h5ad file or zarr store and write\
-  \ it to a yaml file."
+summary: "Check the format of a file against a schema"
+description: "Checks if the file has the necessary data structures as defined in a\
+  \ schema."
 test_resources:
 - type: "python_script"
   path: "test.py"
@@ -116,24 +119,26 @@ engines:
   entrypoint: []
   cmd: null
 build_info:
-  config: "src/utils/extract_uns_metadata/config.vsh.yaml"
+  config: "src/validation/check_dataset_with_schema/config.vsh.yaml"
   runner: "nextflow"
   engine: "docker"
-  output: "target/nextflow/utils/extract_uns_metadata"
-  executable: "target/nextflow/utils/extract_uns_metadata/main.nf"
+  output: "target/nextflow/validation/check_dataset_with_schema"
+  executable: "target/nextflow/validation/check_dataset_with_schema/main.nf"
   viash_version: "0.9.7"
-  git_commit: "8b9245e4346cf02c52f97a8997f7b876be50125e"
+  git_commit: "ebe00dc6d3f6cf1b49ec552869def3b819723cd4"
   git_remote: "https://github.com/openproblems-bio/openproblems"
-  git_tag: "v1.0.0-1447-g8b9245e4"
+  git_tag: "v1.0.0-1458-gebe00dc6"
 package_config:
   name: "openproblems"
-  version: "build_main"
+  version: "2.2.0"
   description: "Open Problems is a living, extensible, community-guided benchmarking\
     \ platform.\n"
   info:
     test_resources:
     - path: "lamin://openproblems-bio/openproblems/artifact/iANCWlytPOdNqPTv0000"
       dest: "resources_test/openproblems/task_results_v4"
+    - path: "lamin://openproblems-bio/openproblems/artifact/8gS5evK2riIbyNwU0000"
+      dest: "resources_test/openproblems/task_results_v5"
   viash_version: "0.9.7"
   source: "src"
   target: "target"
