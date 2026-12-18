@@ -1,12 +1,13 @@
 import pandas as pd
 import anndata as ad
+import zarr
 
 ## VIASH START
 par = {
-    'input_train': 'resources_test/task_label_projection/cxg_immune_cell_atlas/train.h5ad',
-    'input_test': 'resources_test/task_label_projection/cxg_immune_cell_atlas/test.h5ad',
-    'input_solution': 'resources_test/task_label_projection/cxg_immune_cell_atlas/test.h5ad',
-    'output': 'output.h5ad'
+    'input_train': 'resources_test/task_label_projection/cxg_immune_cell_atlas/train.anndata.zarr',
+    'input_test': 'resources_test/task_label_projection/cxg_immune_cell_atlas/test.anndata.zarr',
+    'input_solution': 'resources_test/task_label_projection/cxg_immune_cell_atlas/solution.anndata.zarr',
+    'output': 'output.anndata.zarr'
 }
 meta = {
     'name': 'foo'
@@ -14,25 +15,29 @@ meta = {
 ## VIASH END
 
 print("Load data", flush=True)
-# input_train = ad.read_h5ad(par['input_train'])
-input_test = ad.read_h5ad(par['input_test'])
-input_solution = ad.read_h5ad(par['input_solution'])
+# read only the slots this method uses instead of the whole files with
+# ad.read_zarr(): the expression data of a large dataset takes a lot of memory
+input_test = zarr.open_group(par['input_test'], mode='r')
+input_solution = zarr.open_group(par['input_solution'], mode='r')
+obs_test = ad.io.read_elem(input_test['obs'])
+uns_test = ad.io.read_elem(input_test['uns'])
+obs_solution = ad.io.read_elem(input_solution['obs'])
 
 print("Create prediction object", flush=True)
-label_pred = input_solution.obs["label"]
+label_pred = obs_solution["label"]
 
 print("Create output data", flush=True)
 output = ad.AnnData(
     obs=pd.DataFrame(
         { 'label_pred': label_pred },
-        index=input_test.obs.index
+        index=obs_test.index
     ),
     uns={
         'method_id': meta['name'],
-        "dataset_id": input_test.uns["dataset_id"],
-        "normalization_id": input_test.uns["normalization_id"]
+        "dataset_id": uns_test["dataset_id"],
+        "normalization_id": uns_test["normalization_id"]
     }
 )
 
 print("Write output data", flush=True)
-output.write_h5ad(par['output'], compression="gzip")
+output.write_zarr(par['output'])

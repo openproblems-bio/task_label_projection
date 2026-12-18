@@ -1,10 +1,10 @@
 type: file
-example: "resources_test/task_label_projection/cxg_immune_cell_atlas/prediction.h5ad"
+example: "resources_test/task_label_projection/cxg_immune_cell_atlas/prediction.anndata.zarr"
 label: "Prediction"
 summary: "The prediction file"
 info:
   format:
-    type: h5ad
+    type: anndata_zarr
     obs:
       - type: string
         name: label_pred

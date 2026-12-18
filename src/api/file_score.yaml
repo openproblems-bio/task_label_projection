@@ -1,11 +1,11 @@
 type: file
-example: "resources_test/task_label_projection/cxg_immune_cell_atlas/score.h5ad"
+example: "resources_test/task_label_projection/cxg_immune_cell_atlas/score.json"
 label: "Score"
 summary: "Metric score file"
 info:
   format:
-    type: h5ad
-    uns:
+    type: json
+    keys:
       - type: string
         name: dataset_id
         description: "A unique identifier for the dataset"
