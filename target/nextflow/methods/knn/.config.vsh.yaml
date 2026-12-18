@@ -56,11 +56,12 @@ argument_groups:
         uns:
         - type: "string"
           name: "dataset_id"
-          description: "A unique identifier for the dataset"
+          description: "A unique identifier for the dataset."
           required: true
-        - name: "dataset_organism"
-          type: "string"
-          description: "The organism of the sample in the dataset."
+        - type: "string"
+          name: "dataset_organism"
+          description: "The organism of every observation, such as `Mus musculus`,\
+            \ or `mixed` when the observations differ."
           required: true
         - type: "string"
           name: "normalization_id"
@@ -122,11 +123,12 @@ argument_groups:
         uns:
         - type: "string"
           name: "dataset_id"
-          description: "A unique identifier for the dataset"
+          description: "A unique identifier for the dataset."
           required: true
-        - name: "dataset_organism"
-          type: "string"
-          description: "The organism of the sample in the dataset."
+        - type: "string"
+          name: "dataset_organism"
+          description: "The organism of every observation, such as `Mus musculus`,\
+            \ or `mixed` when the observations differ."
           required: true
         - type: "string"
           name: "normalization_id"
@@ -284,9 +286,9 @@ build_info:
   output: "target/nextflow/methods/knn"
   executable: "target/nextflow/methods/knn/main.nf"
   viash_version: "0.9.7"
-  git_commit: "1a5a9e32450b1d3b1bcc39ba2ea0cfd617d9f5f0"
+  git_commit: "f950236413ca18aa68375c587a8775b7e8913d0a"
   git_remote: "https://github.com/openproblems-bio/task_label_projection"
-  git_tag: "v2.1.0-rc1-11-g1a5a9e3"
+  git_tag: "v2.1.0-rc1-12-gf950236"
 package_config:
   name: "task_label_projection"
   version: "build_main"
@@ -310,7 +312,7 @@ package_config:
     \ batches, and the task of each method is to\ntrain a cell type classifer on the\
     \ training set and project those labels\nonto the test set.\n"
   info:
-    task_template_version: "2.0.0"
+    task_template_version: "2.0.1"
     image: "thumbnail.svg"
     test_resources:
     - path: "lamin://openproblems-bio/openproblems/artifact/UB9f26qBAQlddMA10000"

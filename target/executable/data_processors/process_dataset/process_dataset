@@ -451,9 +451,9 @@ ENV OPENBLAS_NUM_THREADS=4
 ENV MKL_NUM_THREADS=4
 ENV NUMBA_NUM_THREADS=4
 LABEL org.opencontainers.image.description="Companion container for running component data_processors process_dataset"
-LABEL org.opencontainers.image.created="2026-12-18T18:54:49Z"
+LABEL org.opencontainers.image.created="2026-12-18T19:23:55Z"
 LABEL org.opencontainers.image.source="https://github.com/openproblems-bio/task_label_projection"
-LABEL org.opencontainers.image.revision="1a5a9e32450b1d3b1bcc39ba2ea0cfd617d9f5f0"
+LABEL org.opencontainers.image.revision="f950236413ca18aa68375c587a8775b7e8913d0a"
 LABEL org.opencontainers.image.version="build_main"
 
 VIASHDOCKER
@@ -578,6 +578,15 @@ function ViashHelp {
   echo "        type: file, required parameter, file must exist"
   echo "        example:"
   echo "resources_test/common/cxg_immune_cell_atlas/dataset.anndata.zarr"
+  echo "        The slots of a common scRNA-seq dataset that this task reads."
+  echo "        A common dataset has more than these: the complete format is"
+  echo "       "
+  echo "[\`file_scrnaseq_dataset.yaml\`](https://github.com/openproblems-bio/datasets/blob/main/src/api/file_scrnaseq_dataset.yaml)"
+  echo "        of \`openproblems-bio/datasets\` and the files it merges. Take the"
+  echo "        definition of a slot from there."
+  echo "        A slot that is optional there and required here, such as \`cell_type\` and"
+  echo "        \`batch\`,"
+  echo "        restricts the task to the common datasets that have it."
   echo ""
   echo "    --output_train"
   echo "        type: file, required parameter, output, file must exist"

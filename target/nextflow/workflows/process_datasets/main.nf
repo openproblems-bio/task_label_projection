@@ -3052,6 +3052,7 @@ meta = [
           "name" : "--input",
           "label" : "Common Dataset",
           "summary" : "A subset of the common dataset.",
+          "description" : "The slots of a common scRNA-seq dataset that this task reads.\n\nA common dataset has more than these: the complete format is\n[`file_scrnaseq_dataset.yaml`](https://github.com/openproblems-bio/datasets/blob/main/src/api/file_scrnaseq_dataset.yaml)\nof `openproblems-bio/datasets` and the files it merges. Take the definition of a slot from there.\nA slot that is optional there and required here, such as `cell_type` and `batch`,\nrestricts the task to the common datasets that have it.\n",
           "info" : {
             "format" : {
               "type" : "anndata_zarr",
@@ -3065,7 +3066,7 @@ meta = [
                 {
                   "type" : "double",
                   "name" : "normalized",
-                  "description" : "Normalized expression values",
+                  "description" : "Normalised expression values",
                   "required" : true
                 }
               ],
@@ -3073,13 +3074,13 @@ meta = [
                 {
                   "type" : "string",
                   "name" : "cell_type",
-                  "description" : "Cell type information",
+                  "description" : "Classification of the cell type based on its characteristics and function within the tissue or organism.",
                   "required" : true
                 },
                 {
                   "type" : "string",
                   "name" : "batch",
-                  "description" : "Batch information",
+                  "description" : "A batch identifier. This label is very context-dependent and may be a combination of the tissue, assay, donor, etc.",
                   "required" : true
                 }
               ],
@@ -3105,7 +3106,7 @@ meta = [
                 {
                   "type" : "double",
                   "name" : "hvg_score",
-                  "description" : "A ranking of the features by hvg.",
+                  "description" : "A score for the feature indicating how highly variable it is.",
                   "required" : true
                 }
               ],
@@ -3121,43 +3122,44 @@ meta = [
                 {
                   "type" : "string",
                   "name" : "dataset_id",
-                  "description" : "A unique identifier for the dataset",
+                  "description" : "A unique identifier for the dataset.",
                   "required" : true
                 },
                 {
-                  "name" : "dataset_name",
                   "type" : "string",
-                  "description" : "Nicely formatted name.",
+                  "name" : "dataset_name",
+                  "description" : "A human-readable name for the dataset.",
                   "required" : true
                 },
                 {
                   "type" : "string",
                   "name" : "dataset_url",
-                  "description" : "Link to the original source of the dataset.",
-                  "required" : false
+                  "description" : "Link to the record of the original data: the page of the repository, portal or vendor it was downloaded from.",
+                  "required" : true
                 },
                 {
+                  "type" : "string",
                   "name" : "dataset_reference",
-                  "type" : "string",
-                  "description" : "Bibtex reference of the paper in which the dataset was published.",
-                  "required" : false
+                  "description" : "Publications that describe the dataset: the DOI of each, such as `10.1038/s41587-023-01881-x`, or its complete BibTeX entry on one line, such as `@misc{key, title = {A title}, year = {2020}}`, when it has no DOI.",
+                  "required" : false,
+                  "multiple" : true
                 },
                 {
-                  "name" : "dataset_summary",
                   "type" : "string",
+                  "name" : "dataset_summary",
                   "description" : "Short description of the dataset.",
                   "required" : true
                 },
                 {
-                  "name" : "dataset_description",
                   "type" : "string",
+                  "name" : "dataset_description",
                   "description" : "Long description of the dataset.",
                   "required" : true
                 },
                 {
-                  "name" : "dataset_organism",
                   "type" : "string",
-                  "description" : "The organism of the sample in the dataset.",
+                  "name" : "dataset_organism",
+                  "description" : "The organism of every observation, such as `Mus musculus`, or `mixed` when the observations differ: then `obs.organism` says which each has.",
                   "required" : true
                 },
                 {
@@ -3253,13 +3255,13 @@ meta = [
                 {
                   "type" : "string",
                   "name" : "dataset_id",
-                  "description" : "A unique identifier for the dataset",
+                  "description" : "A unique identifier for the dataset.",
                   "required" : true
                 },
                 {
-                  "name" : "dataset_organism",
                   "type" : "string",
-                  "description" : "The organism of the sample in the dataset.",
+                  "name" : "dataset_organism",
+                  "description" : "The organism of every observation, such as `Mus musculus`, or `mixed` when the observations differ.",
                   "required" : true
                 },
                 {
@@ -3349,13 +3351,13 @@ meta = [
                 {
                   "type" : "string",
                   "name" : "dataset_id",
-                  "description" : "A unique identifier for the dataset",
+                  "description" : "A unique identifier for the dataset.",
                   "required" : true
                 },
                 {
-                  "name" : "dataset_organism",
                   "type" : "string",
-                  "description" : "The organism of the sample in the dataset.",
+                  "name" : "dataset_organism",
+                  "description" : "The organism of every observation, such as `Mus musculus`, or `mixed` when the observations differ.",
                   "required" : true
                 },
                 {
@@ -3451,43 +3453,44 @@ meta = [
                 {
                   "type" : "string",
                   "name" : "dataset_id",
-                  "description" : "A unique identifier for the dataset",
+                  "description" : "A unique identifier for the dataset.",
                   "required" : true
                 },
                 {
-                  "name" : "dataset_name",
                   "type" : "string",
-                  "description" : "Nicely formatted name.",
+                  "name" : "dataset_name",
+                  "description" : "A human-readable name for the dataset.",
                   "required" : true
                 },
                 {
                   "type" : "string",
                   "name" : "dataset_url",
-                  "description" : "Link to the original source of the dataset.",
-                  "required" : false
+                  "description" : "Link to the record of the original data: the page of the repository, portal or vendor it was downloaded from.",
+                  "required" : true
                 },
                 {
+                  "type" : "string",
                   "name" : "dataset_reference",
-                  "type" : "string",
-                  "description" : "Bibtex reference of the paper in which the dataset was published.",
-                  "required" : false
+                  "description" : "Publications that describe the dataset: the DOI of each, such as `10.1038/s41587-023-01881-x`, or its complete BibTeX entry on one line, such as `@misc{key, title = {A title}, year = {2020}}`, when it has no DOI.",
+                  "required" : false,
+                  "multiple" : true
                 },
                 {
-                  "name" : "dataset_summary",
                   "type" : "string",
+                  "name" : "dataset_summary",
                   "description" : "Short description of the dataset.",
                   "required" : true
                 },
                 {
-                  "name" : "dataset_description",
                   "type" : "string",
+                  "name" : "dataset_description",
                   "description" : "Long description of the dataset.",
                   "required" : true
                 },
                 {
-                  "name" : "dataset_organism",
                   "type" : "string",
-                  "description" : "The organism of the sample in the dataset.",
+                  "name" : "dataset_organism",
+                  "description" : "The organism of every observation, such as `Mus musculus`, or `mixed` when the observations differ.",
                   "required" : true
                 },
                 {
@@ -3609,9 +3612,9 @@ meta = [
     "engine" : "native",
     "output" : "target/nextflow/workflows/process_datasets",
     "viash_version" : "0.9.7",
-    "git_commit" : "1a5a9e32450b1d3b1bcc39ba2ea0cfd617d9f5f0",
+    "git_commit" : "f950236413ca18aa68375c587a8775b7e8913d0a",
     "git_remote" : "https://github.com/openproblems-bio/task_label_projection",
-    "git_tag" : "v2.1.0-rc1-11-g1a5a9e3"
+    "git_tag" : "v2.1.0-rc1-12-gf950236"
   },
   "package_config" : {
     "name" : "task_label_projection",
@@ -3620,7 +3623,7 @@ meta = [
     "summary" : "Automated cell type annotation from rich, labeled reference data",
     "description" : "A major challenge for integrating single cell datasets is creating matching\ncell type annotations for each cell. One of the most common strategies for\nannotating cell types is referred to as\n[\\"cluster-then-annotate\\"](https://www.nature.com/articles/s41576-018-0088-9)\nwhereby cells are aggregated into clusters based on feature similarity and\nthen manually characterized based on differential gene expression or previously\nidentified marker genes. Recently, methods have emerged to build on this\nstrategy and annotate cells using\n[known marker genes](https://www.nature.com/articles/s41592-019-0535-3).\nHowever, these strategies pose a difficulty for integrating atlas-scale\ndatasets as the particular annotations may not match.\n\nTo ensure that the cell type labels in newly generated datasets match\nexisting reference datasets, some methods align cells to a previously\nannotated [reference dataset](https://academic.oup.com/bioinformatics/article/35/22/4688/54802990)\nand then _project_ labels from the reference to the new dataset.\n\nHere, we compare methods for annotation based on a reference dataset.\nThe datasets consist of two or more samples of single cell profiles that\nhave been manually annotated with matching labels. These datasets are then\nsplit into training and test batches, and the task of each method is to\ntrain a cell type classifer on the training set and project those labels\nonto the test set.\n",
     "info" : {
-      "task_template_version" : "2.0.0",
+      "task_template_version" : "2.0.1",
       "image" : "thumbnail.svg",
       "test_resources" : [
         {
