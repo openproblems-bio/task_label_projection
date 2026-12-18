@@ -96,11 +96,10 @@ engines:
           - TRITON_PTXAS_PATH=/usr/local/lib/python3.12/dist-packages/triton/third_party/cuda/bin/ptxas
       - type: python
         pip:
-          - scprint==2.3.5
+          - scprint==2.3.8
       - type: docker
         run: |
-          lamin init --storage ./main --name main --schema bionty && \
-          lamin load anonymous/main
+          lamin init --storage ./main --name main --modules bionty
       - type: python
         script: import bionty as bt; bt.core.sync_all_sources_to_latest()
       - type: python

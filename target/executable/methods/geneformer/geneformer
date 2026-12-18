@@ -460,9 +460,9 @@ ENV OPENBLAS_NUM_THREADS=4
 ENV MKL_NUM_THREADS=4
 ENV NUMBA_NUM_THREADS=4
 LABEL org.opencontainers.image.description="Companion container for running component methods geneformer"
-LABEL org.opencontainers.image.created="2026-12-18T13:26:52Z"
+LABEL org.opencontainers.image.created="2026-12-18T17:54:27Z"
 LABEL org.opencontainers.image.source="https://huggingface.co/ctheodoris/Geneformer"
-LABEL org.opencontainers.image.revision="83741e7c4f6e6a991a393176ae6376484bd88dd2"
+LABEL org.opencontainers.image.revision="ed8c1f993cc6de2fd3c205f2be70ade9024db5c9"
 LABEL org.opencontainers.image.version="build_main"
 
 VIASHDOCKER
@@ -1222,10 +1222,13 @@ sys.path.append(meta["resources_dir"])
 from exit_codes import exit_non_applicable
 
 print(">>> Reading input files", flush=True)
-input_train = ad.read_h5ad(par["input_train"])
-input_test = ad.read_h5ad(par["input_test"])
+input_train = ad.read_zarr(par["input_train"])
+input_test = ad.read_zarr(par["input_test"])
+# with pandas<3, the obs names read from the zarr inputs are nullable strings,
+# which anndata only writes when allowed to
+ad.settings.allow_write_nullable_strings = True
 
-if input_train.uns["dataset_organism"] != "homo_sapiens":
+if input_train.uns["dataset_organism"] != "Homo sapiens":
     exit_non_applicable(
         f"Geneformer can only be used with human data "
         f"(dataset_organism == '{input_train.uns['dataset_organism']}')"
@@ -1485,7 +1488,7 @@ output = ad.AnnData(
         "normalization_id": input_test.uns["normalization_id"],
     },
 )
-output.write_h5ad(par["output"], compression="gzip")
+output.write_zarr(par["output"])
 VIASHMAIN
 python -B "\$tempscript" &
 wait "\$!"

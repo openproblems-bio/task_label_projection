@@ -454,9 +454,9 @@ ENV OPENBLAS_NUM_THREADS=4
 ENV MKL_NUM_THREADS=4
 ENV NUMBA_NUM_THREADS=4
 LABEL org.opencontainers.image.description="Companion container for running component methods seurat_transferdata"
-LABEL org.opencontainers.image.created="2026-12-18T13:26:52Z"
+LABEL org.opencontainers.image.created="2026-12-18T17:54:27Z"
 LABEL org.opencontainers.image.source="https://github.com/satijalab/seurat"
-LABEL org.opencontainers.image.revision="83741e7c4f6e6a991a393176ae6376484bd88dd2"
+LABEL org.opencontainers.image.revision="ed8c1f993cc6de2fd3c205f2be70ade9024db5c9"
 LABEL org.opencontainers.image.version="build_main"
 
 VIASHDOCKER
@@ -1115,8 +1115,8 @@ options(future.globals.maxSize = 1024 * 1024 * 1024 * 10)
 packageVersion("Matrix")
 
 cat(">> Load input data\\n")
-input_train <- read_h5ad(par\$input_train)
-input_test <- read_h5ad(par\$input_test)
+input_train <- read_zarr(par\$input_train)
+input_test <- read_zarr(par\$input_test)
 
 cat(">> Converting AnnData to Seurat\\n")
 anndataToSeurat <- function(adata) {
@@ -1186,7 +1186,17 @@ output <- AnnData(
 )
 
 cat(">> Write output to file\\n")
-output\$write_h5ad(par\$output, compression = "gzip")
+# anndataR::write_zarr() writes the strings in uns so that Python reads them back as
+# "['x']" (scverse/anndataR#608), so write h5ad and convert it with Python anndata
+tmp_h5ad <- tempfile(fileext = ".h5ad")
+output\$write_h5ad(tmp_h5ad)
+status <- system2("python3", c(
+  "-c", shQuote("import sys, anndata as ad; ad.read_h5ad(sys.argv[1]).write_zarr(sys.argv[2])"),
+  shQuote(tmp_h5ad), shQuote(par\$output)
+))
+if (status != 0) {
+  stop("Converting the output to zarr failed")
+}
 VIASHMAIN
 Rscript "\$tempscript" &
 wait "\$!"

@@ -3439,9 +3439,9 @@ meta = [
     "engine" : "docker",
     "output" : "target/nextflow/methods/uce",
     "viash_version" : "0.9.7",
-    "git_commit" : "83741e7c4f6e6a991a393176ae6376484bd88dd2",
+    "git_commit" : "ed8c1f993cc6de2fd3c205f2be70ade9024db5c9",
     "git_remote" : "https://github.com/openproblems-bio/task_label_projection",
-    "git_tag" : "v2.1.0-rc1-9-g83741e7"
+    "git_tag" : "v2.1.0-rc1-10-ged8c1f9"
   },
   "package_config" : {
     "name" : "task_label_projection",
@@ -3648,12 +3648,12 @@ print("====== UCE ======", flush=True)
 
 print("\\\\n>>> Reading training data...", flush=True)
 print(f"Training H5AD file: '{par['input_train']}'", flush=True)
-input_train = ad.read_h5ad(par["input_train"])
+input_train = ad.read_zarr(par["input_train"])
 print(input_train, flush=True)
 
-if input_train.uns["dataset_organism"] == "homo_sapiens":
+if input_train.uns["dataset_organism"] == "Homo sapiens":
     species = "human"
-elif input_train.uns["dataset_organism"] == "mus_musculus":
+elif input_train.uns["dataset_organism"] == "Mus musculus":
     species = "mouse"
 else:
     raise ValueError(
@@ -3716,7 +3716,9 @@ print("\\\\n>>> Preprocessing training data...", flush=True)
 # Set X to counts
 input_train.X = input_train.layers["counts"]
 # Set var names to gene symbols
-input_train.var_names = input_train.var["feature_name"]
+# as an array, so the index gets no name: a name that is also a column with other values
+# (the categorical feature_name) cannot be written
+input_train.var_names = input_train.var["feature_name"].astype(str).to_numpy()
 input_train.write_h5ad(os.path.join(model_args["dir"], "input.h5ad"))
 
 row = pd.Series()
@@ -3800,12 +3802,12 @@ classifier.fit(embedded_train.obsm["X_uce"], embedded_train.obs["label"].astype(
 
 print("\\\\n>>> Reading test data...", flush=True)
 print(f"Test H5AD file: '{par['input_test']}'", flush=True)
-input_test = ad.read_h5ad(par["input_test"])
+input_test = ad.read_zarr(par["input_test"])
 print(input_test, flush=True)
 
 print("\\\\n>>> Preprocessing test data...", flush=True)
 input_test.X = input_test.layers["counts"]
-input_test.var_names = input_test.var["feature_name"]
+input_test.var_names = input_test.var["feature_name"].astype(str).to_numpy()
 input_test.write_h5ad(os.path.join(model_args["dir"], "input_test.h5ad"))
 
 row_test = pd.Series()
@@ -3866,7 +3868,7 @@ output = ad.AnnData(
 print(output)
 
 print("\\\\n>>> Writing output AnnData to file...", flush=True)
-output.write_h5ad(par["output"], compression="gzip")
+output.write_zarr(par["output"])
 
 print("\\\\n>>> Cleaning up temporary directories...", flush=True)
 work_dir.cleanup()

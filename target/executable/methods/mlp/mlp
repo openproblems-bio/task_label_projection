@@ -454,9 +454,9 @@ ENV OPENBLAS_NUM_THREADS=4
 ENV MKL_NUM_THREADS=4
 ENV NUMBA_NUM_THREADS=4
 LABEL org.opencontainers.image.description="Companion container for running component methods mlp"
-LABEL org.opencontainers.image.created="2026-12-18T13:26:52Z"
+LABEL org.opencontainers.image.created="2026-12-18T17:54:27Z"
 LABEL org.opencontainers.image.source="https://github.com/scikit-learn/scikit-learn"
-LABEL org.opencontainers.image.revision="83741e7c4f6e6a991a393176ae6376484bd88dd2"
+LABEL org.opencontainers.image.revision="ed8c1f993cc6de2fd3c205f2be70ade9024db5c9"
 LABEL org.opencontainers.image.version="build_main"
 
 VIASHDOCKER
@@ -1168,8 +1168,8 @@ dep = {
 ## VIASH END
 
 print("Load input data", flush=True)
-input_train = ad.read_h5ad(par['input_train'])
-input_test = ad.read_h5ad(par['input_test'])
+input_train = ad.read_zarr(par['input_train'])
+input_test = ad.read_zarr(par['input_test'])
 
 print("Fit to train data", flush=True)
 classifier = MLPClassifier(
@@ -1195,7 +1195,7 @@ output = ad.AnnData(
 )
 
 print("Write output data", flush=True)
-output.write_h5ad(par['output'], compression="gzip")
+output.write_zarr(par['output'])
 VIASHMAIN
 python -B "\$tempscript" &
 wait "\$!"

@@ -3436,9 +3436,9 @@ meta = [
     "engine" : "docker",
     "output" : "target/nextflow/methods/scimilarity_knn",
     "viash_version" : "0.9.7",
-    "git_commit" : "83741e7c4f6e6a991a393176ae6376484bd88dd2",
+    "git_commit" : "ed8c1f993cc6de2fd3c205f2be70ade9024db5c9",
     "git_remote" : "https://github.com/openproblems-bio/task_label_projection",
-    "git_tag" : "v2.1.0-rc1-9-g83741e7"
+    "git_tag" : "v2.1.0-rc1-10-ged8c1f9"
   },
   "package_config" : {
     "name" : "task_label_projection",
@@ -3622,10 +3622,10 @@ print(f"====== SCimilarity version {scimilarity.__version__} ======", flush=True
 
 print("\\\\n>>> Reading training data...", flush=True)
 print(f"Training H5AD file: '{par['input_train']}'", flush=True)
-input_train = ad.read_h5ad(par['input_train'])
+input_train = ad.read_zarr(par['input_train'])
 print(input_train, flush=True)
 
-if input_train.uns["dataset_organism"] != "homo_sapiens":
+if input_train.uns["dataset_organism"] != "Homo sapiens":
     exit_non_applicable(
         f"SCimilarity can only be used with human data "
         f"(dataset_organism == \\\\"{input_train.uns['dataset_organism']}\\\\")"
@@ -3633,7 +3633,7 @@ if input_train.uns["dataset_organism"] != "homo_sapiens":
 
 print("\\\\n>>> Reading test data...", flush=True)
 print(f"Test H5AD file: '{par['input_test']}'", flush=True)
-input_test = ad.read_h5ad(par['input_test'])
+input_test = ad.read_zarr(par['input_test'])
 print(input_test, flush=True)
 
 if os.path.isdir(par["model"]):
@@ -3738,7 +3738,7 @@ print(output, flush=True)
 
 print("\\\\n>>> Writing output to file...", flush=True)
 print(f"Output H5AD file: '{par['output']}'", flush=True)
-output.write_h5ad(par["output"], compression="gzip")
+output.write_zarr(par["output"])
 
 if model_temp is not None:
     print("\\\\n>>> Cleaning up temporary directories...", flush=True)

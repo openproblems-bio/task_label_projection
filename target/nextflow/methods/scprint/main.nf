@@ -3518,14 +3518,14 @@ meta = [
           "type" : "python",
           "user" : false,
           "pip" : [
-            "scprint==2.3.5"
+            "scprint==2.3.8"
           ],
           "upgrade" : true
         },
         {
           "type" : "docker",
           "run" : [
-            "lamin init --storage ./main --name main --schema bionty && \\\\\nlamin load anonymous/main\n"
+            "lamin init --storage ./main --name main --modules bionty\n"
           ]
         },
         {
@@ -3563,9 +3563,9 @@ meta = [
     "engine" : "docker",
     "output" : "target/nextflow/methods/scprint",
     "viash_version" : "0.9.7",
-    "git_commit" : "83741e7c4f6e6a991a393176ae6376484bd88dd2",
+    "git_commit" : "ed8c1f993cc6de2fd3c205f2be70ade9024db5c9",
     "git_remote" : "https://github.com/openproblems-bio/task_label_projection",
-    "git_tag" : "v2.1.0-rc1-9-g83741e7"
+    "git_tag" : "v2.1.0-rc1-10-ged8c1f9"
   },
   "package_config" : {
     "name" : "task_label_projection",
@@ -3777,18 +3777,24 @@ def embed_in_chunks(embedder, model, adata, chunk_size):
 os.environ["PYTORCH_CUDA_ALLOC_CONF"] = "expandable_segments:True"
 
 print("\\\\n>>> Reading input data...", flush=True)
-input_train = ad.read_h5ad(par["input_train"])
-input_test = ad.read_h5ad(par["input_test"])
+input_train = ad.read_zarr(par["input_train"])
+input_test = ad.read_zarr(par["input_test"])
+# with pandas<3, the obs names read from the zarr inputs are nullable strings,
+# which anndata only writes when allowed to
+ad.settings.allow_write_nullable_strings = True
+# anndata 0.12 writes zarr v2 by default, which cannot be sharded as
+# ANNDATA_AUTO_SHARD_ZARR_V3 asks; write v3 like the other components
+ad.settings.zarr_write_format = 3
 
 input_test_uns = input_test.uns.copy()
 input_test_obs = input_test.obs.copy()
 
 print("\\\\n>>> Preprocessing input data...", flush=True)
 # store organism ontology term id
-if input_train.uns["dataset_organism"] == "homo_sapiens":
+if input_train.uns["dataset_organism"] == "Homo sapiens":
     input_train.obs["organism_ontology_term_id"] = "NCBITaxon:9606"
     input_test.obs["organism_ontology_term_id"] = "NCBITaxon:9606"
-elif input_train.uns["dataset_organism"] == "mus_musculus":
+elif input_train.uns["dataset_organism"] == "Mus musculus":
     input_train.obs["organism_ontology_term_id"] = "NCBITaxon:10090"
     input_test.obs["organism_ontology_term_id"] = "NCBITaxon:10090"
 else:
@@ -4008,7 +4014,7 @@ output = ad.AnnData(
 )
 
 print("\\\\n>>> Writing output AnnData to file...", flush=True)
-output.write_h5ad(par["output"], compression="gzip")
+output.write_zarr(par["output"])
 
 print("\\\\n>>> Done!", flush=True)
 VIASHMAIN

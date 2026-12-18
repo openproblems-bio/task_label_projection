@@ -447,10 +447,9 @@ FROM openproblems/base_pytorch_nvidia:1
 ENTRYPOINT []
 ENV TRITON_PTXAS_PATH=/usr/local/lib/python3.12/dist-packages/triton/third_party/cuda/bin/ptxas
 RUN pip install --upgrade pip && \
-  pip install --upgrade --no-cache-dir "scprint==2.3.5"
+  pip install --upgrade --no-cache-dir "scprint==2.3.8"
 
-RUN lamin init --storage ./main --name main --schema bionty && \
-lamin load anonymous/main
+RUN lamin init --storage ./main --name main --modules bionty
 
 RUN pip install --upgrade pip && \
   python -c 'import bionty as bt; bt.core.sync_all_sources_to_latest()'
@@ -464,9 +463,9 @@ ENV OPENBLAS_NUM_THREADS=4
 ENV MKL_NUM_THREADS=4
 ENV NUMBA_NUM_THREADS=4
 LABEL org.opencontainers.image.description="Companion container for running component methods scprint"
-LABEL org.opencontainers.image.created="2026-12-18T13:26:53Z"
+LABEL org.opencontainers.image.created="2026-12-18T17:54:28Z"
 LABEL org.opencontainers.image.source="https://github.com/cantinilab/scPRINT"
-LABEL org.opencontainers.image.revision="83741e7c4f6e6a991a393176ae6376484bd88dd2"
+LABEL org.opencontainers.image.revision="ed8c1f993cc6de2fd3c205f2be70ade9024db5c9"
 LABEL org.opencontainers.image.version="build_main"
 
 VIASHDOCKER
@@ -1332,18 +1331,24 @@ def embed_in_chunks(embedder, model, adata, chunk_size):
 os.environ["PYTORCH_CUDA_ALLOC_CONF"] = "expandable_segments:True"
 
 print("\\n>>> Reading input data...", flush=True)
-input_train = ad.read_h5ad(par["input_train"])
-input_test = ad.read_h5ad(par["input_test"])
+input_train = ad.read_zarr(par["input_train"])
+input_test = ad.read_zarr(par["input_test"])
+# with pandas<3, the obs names read from the zarr inputs are nullable strings,
+# which anndata only writes when allowed to
+ad.settings.allow_write_nullable_strings = True
+# anndata 0.12 writes zarr v2 by default, which cannot be sharded as
+# ANNDATA_AUTO_SHARD_ZARR_V3 asks; write v3 like the other components
+ad.settings.zarr_write_format = 3
 
 input_test_uns = input_test.uns.copy()
 input_test_obs = input_test.obs.copy()
 
 print("\\n>>> Preprocessing input data...", flush=True)
 # store organism ontology term id
-if input_train.uns["dataset_organism"] == "homo_sapiens":
+if input_train.uns["dataset_organism"] == "Homo sapiens":
     input_train.obs["organism_ontology_term_id"] = "NCBITaxon:9606"
     input_test.obs["organism_ontology_term_id"] = "NCBITaxon:9606"
-elif input_train.uns["dataset_organism"] == "mus_musculus":
+elif input_train.uns["dataset_organism"] == "Mus musculus":
     input_train.obs["organism_ontology_term_id"] = "NCBITaxon:10090"
     input_test.obs["organism_ontology_term_id"] = "NCBITaxon:10090"
 else:
@@ -1563,7 +1568,7 @@ output = ad.AnnData(
 )
 
 print("\\n>>> Writing output AnnData to file...", flush=True)
-output.write_h5ad(par["output"], compression="gzip")
+output.write_zarr(par["output"])
 
 print("\\n>>> Done!", flush=True)
 VIASHMAIN

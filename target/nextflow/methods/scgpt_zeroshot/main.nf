@@ -3486,9 +3486,7 @@ meta = [
           "type" : "python",
           "user" : false,
           "pypi" : [
-            "anndata<0.12",
-            "pandas<3",
-            "zarr<3"
+            "pandas<3"
           ],
           "upgrade" : true
         },
@@ -3511,9 +3509,9 @@ meta = [
     "engine" : "docker",
     "output" : "target/nextflow/methods/scgpt_zeroshot",
     "viash_version" : "0.9.7",
-    "git_commit" : "83741e7c4f6e6a991a393176ae6376484bd88dd2",
+    "git_commit" : "ed8c1f993cc6de2fd3c205f2be70ade9024db5c9",
     "git_remote" : "https://github.com/openproblems-bio/task_label_projection",
-    "git_tag" : "v2.1.0-rc1-9-g83741e7"
+    "git_tag" : "v2.1.0-rc1-10-ged8c1f9"
   },
   "package_config" : {
     "name" : "task_label_projection",
@@ -3708,25 +3706,31 @@ def get_similar_vectors(vector, ref, top_k=10):
   top_k_idx = np.argsort(sims)[::-1][:top_k]
   return top_k_idx, sims[top_k_idx]
 
-def embed_in_chunks(adata, chunk_size, **kwargs):
+def embed_in_chunks(adata, chunk_size, obs_to_save=None, **kwargs):
   """Run scgpt.tasks.embed_data on slices of \\`chunk_size\\` cells and concatenate.
 
   scGPT's binning preprocessor densifies the full matrix, which for ~500k cells
   x ~56k genes needs >200 GiB. Cells are binned and embedded independently, so
   chunking is exact.
+
+  Returns what \\`embed_data(..., return_new_adata=True)\\` would: an AnnData of the
+  embeddings with \\`obs_to_save\\` as obs. scGPT makes that one with the \\`dtype\\`
+  argument of \\`AnnData()\\`, which anndata 0.12 removed.
   """
   chunks = []
   for start in range(0, adata.n_obs, chunk_size):
     stop = min(start + chunk_size, adata.n_obs)
     print(f"Embedding cells {start}-{stop} of {adata.n_obs}", flush=True)
-    chunks.append(scgpt.tasks.embed_data(adata[start:stop].copy(), **kwargs))
+    chunk = scgpt.tasks.embed_data(adata[start:stop].copy(), **kwargs)
+    obs = chunk.obs[[obs_to_save]] if obs_to_save is not None else None
+    chunks.append(ad.AnnData(X=chunk.obsm["X_scGPT"], obs=obs))
   return ad.concat(chunks)
 
 print('Reading input files', flush=True)
-input_train = ad.read_h5ad(par['input_train'])
-input_test = ad.read_h5ad(par['input_test'])
+input_train = ad.read_zarr(par['input_train'])
+input_test = ad.read_zarr(par['input_test'])
 
-if input_train.uns["dataset_organism"] != "homo_sapiens":
+if input_train.uns["dataset_organism"] != "Homo sapiens":
   exit_non_applicable(
     f"scGPT can only be used with human data "
     f"(dataset_organism is \\\\"{input_train.uns['dataset_organism']}\\\\")"
@@ -3791,7 +3795,6 @@ ref_embed = embed_in_chunks(
   batch_size=64,
   device=device,
   use_fast_transformer=False,
-  return_new_adata=True,
 )
 
 print('Preprocessing and embedding test data', flush=True)
@@ -3809,7 +3812,6 @@ test_embed = embed_in_chunks(
   batch_size=64,
   device=device,
   use_fast_transformer=False,
-  return_new_adata=True,
 )
 
 print('Generate predictions', flush=True)
@@ -3844,7 +3846,10 @@ output = ad.AnnData(
     'normalization_id': input_test.uns['normalization_id']
   }
 )
-output.write_h5ad(par['output'], compression='gzip')
+# with pandas<3, the obs names read from the zarr inputs are nullable strings,
+# which anndata only writes when allowed to
+ad.settings.allow_write_nullable_strings = True
+output.write_zarr(par['output'])
 VIASHMAIN
 python -B "$tempscript"
 '''

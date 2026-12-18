@@ -3512,9 +3512,9 @@ meta = [
     "engine" : "docker",
     "output" : "target/nextflow/methods/geneformer",
     "viash_version" : "0.9.7",
-    "git_commit" : "83741e7c4f6e6a991a393176ae6376484bd88dd2",
+    "git_commit" : "ed8c1f993cc6de2fd3c205f2be70ade9024db5c9",
     "git_remote" : "https://github.com/openproblems-bio/task_label_projection",
-    "git_tag" : "v2.1.0-rc1-9-g83741e7"
+    "git_tag" : "v2.1.0-rc1-10-ged8c1f9"
   },
   "package_config" : {
     "name" : "task_label_projection",
@@ -3705,10 +3705,13 @@ sys.path.append(meta["resources_dir"])
 from exit_codes import exit_non_applicable
 
 print(">>> Reading input files", flush=True)
-input_train = ad.read_h5ad(par["input_train"])
-input_test = ad.read_h5ad(par["input_test"])
+input_train = ad.read_zarr(par["input_train"])
+input_test = ad.read_zarr(par["input_test"])
+# with pandas<3, the obs names read from the zarr inputs are nullable strings,
+# which anndata only writes when allowed to
+ad.settings.allow_write_nullable_strings = True
 
-if input_train.uns["dataset_organism"] != "homo_sapiens":
+if input_train.uns["dataset_organism"] != "Homo sapiens":
     exit_non_applicable(
         f"Geneformer can only be used with human data "
         f"(dataset_organism == '{input_train.uns['dataset_organism']}')"
@@ -3968,7 +3971,7 @@ output = ad.AnnData(
         "normalization_id": input_test.uns["normalization_id"],
     },
 )
-output.write_h5ad(par["output"], compression="gzip")
+output.write_zarr(par["output"])
 VIASHMAIN
 python -B "$tempscript"
 '''

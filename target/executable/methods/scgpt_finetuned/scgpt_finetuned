@@ -452,9 +452,9 @@ ENV OPENBLAS_NUM_THREADS=4
 ENV MKL_NUM_THREADS=4
 ENV NUMBA_NUM_THREADS=4
 LABEL org.opencontainers.image.description="Companion container for running component methods scgpt_finetuned"
-LABEL org.opencontainers.image.created="2026-12-18T13:26:52Z"
+LABEL org.opencontainers.image.created="2026-12-18T17:54:27Z"
 LABEL org.opencontainers.image.source="https://github.com/bowang-lab/scGPT"
-LABEL org.opencontainers.image.revision="83741e7c4f6e6a991a393176ae6376484bd88dd2"
+LABEL org.opencontainers.image.revision="ed8c1f993cc6de2fd3c205f2be70ade9024db5c9"
 LABEL org.opencontainers.image.version="build_main"
 
 VIASHDOCKER
@@ -1229,10 +1229,10 @@ print(f"====== scGPT version {scgpt.__version__} ======", flush=True)
 
 ################### READ INPUT DATA ###################
 print("\\n>>> Reading input files...", flush=True)
-input_train = ad.read_h5ad(par["input_train"])
-input_test = ad.read_h5ad(par["input_test"])
+input_train = ad.read_zarr(par["input_train"])
+input_test = ad.read_zarr(par["input_test"])
 
-if input_train.uns["dataset_organism"] != "homo_sapiens":
+if input_train.uns["dataset_organism"] != "Homo sapiens":
     exit_non_applicable(
         f"scGPT can only be used with human data "
         f"(dataset_organism == \\"{input_train.uns['dataset_organism']}\\")"
@@ -1382,7 +1382,7 @@ input_train = input_train[:, input_train.var["id_in_vocab"] >= 0]
 input_test.var["id_in_vocab"] = [
     1 if gene in vocab else -1 for gene in input_test.var["feature_name"]
 ]
-input_test = input_test[:, input_train.var["id_in_vocab"] >= 0]
+input_test = input_test[:, input_test.var["id_in_vocab"] >= 0]
 
 gene_ids_in_vocab = np.array(input_train.var["id_in_vocab"]) + np.array(
     input_test.var["id_in_vocab"]
@@ -1690,7 +1690,7 @@ output = ad.AnnData(
         "normalization_id": input_test.uns["normalization_id"],
     },
 )
-output.write_h5ad(par["output"], compression="gzip")
+output.write_zarr(par["output"])
 VIASHMAIN
 python -B "\$tempscript" &
 wait "\$!"

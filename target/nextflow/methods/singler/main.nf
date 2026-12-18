@@ -3431,9 +3431,9 @@ meta = [
     "engine" : "docker",
     "output" : "target/nextflow/methods/singler",
     "viash_version" : "0.9.7",
-    "git_commit" : "83741e7c4f6e6a991a393176ae6376484bd88dd2",
+    "git_commit" : "ed8c1f993cc6de2fd3c205f2be70ade9024db5c9",
     "git_remote" : "https://github.com/openproblems-bio/task_label_projection",
-    "git_tag" : "v2.1.0-rc1-9-g83741e7"
+    "git_tag" : "v2.1.0-rc1-10-ged8c1f9"
   },
   "package_config" : {
     "name" : "task_label_projection",
@@ -3613,8 +3613,8 @@ rm(.viash_orig_warn)
 ## VIASH END
 
 cat(">> Load input data\\\\n")
-input_train <- read_h5ad(par\\$input_train)
-input_test <- read_h5ad(par\\$input_test)
+input_train <- read_zarr(par\\$input_train)
+input_test <- read_zarr(par\\$input_test)
 
 test_mat <- t(input_test\\$layers[["normalized"]])
 if (inherits(test_mat, "dgRMatrix")) {
@@ -3647,7 +3647,17 @@ output <- AnnData(
 )
 
 cat(">> Write output to file\\\\n")
-output\\$write_h5ad(par\\$output, compression = "gzip")
+# anndataR::write_zarr() writes the strings in uns so that Python reads them back as
+# "['x']" (scverse/anndataR#608), so write h5ad and convert it with Python anndata
+tmp_h5ad <- tempfile(fileext = ".h5ad")
+output\\$write_h5ad(tmp_h5ad)
+status <- system2("python3", c(
+  "-c", shQuote("import sys, anndata as ad; ad.read_h5ad(sys.argv[1]).write_zarr(sys.argv[2])"),
+  shQuote(tmp_h5ad), shQuote(par\\$output)
+))
+if (status != 0) {
+  stop("Converting the output to zarr failed")
+}
 VIASHMAIN
 Rscript "$tempscript"
 '''
