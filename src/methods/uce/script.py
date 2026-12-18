@@ -118,7 +118,9 @@ print("\n>>> Preprocessing training data...", flush=True)
 # Set X to counts
 input_train.X = input_train.layers["counts"]
 # Set var names to gene symbols
-input_train.var_names = input_train.var["feature_name"]
+# as an array, so the index gets no name: a name that is also a column with other values
+# (the categorical feature_name) cannot be written
+input_train.var_names = input_train.var["feature_name"].astype(str).to_numpy()
 input_train.write_h5ad(os.path.join(model_args["dir"], "input.h5ad"))
 
 row = pd.Series()
@@ -207,7 +209,7 @@ print(input_test, flush=True)
 
 print("\n>>> Preprocessing test data...", flush=True)
 input_test.X = input_test.layers["counts"]
-input_test.var_names = input_test.var["feature_name"]
+input_test.var_names = input_test.var["feature_name"].astype(str).to_numpy()
 input_test.write_h5ad(os.path.join(model_args["dir"], "input_test.h5ad"))
 
 row_test = pd.Series()

@@ -3439,9 +3439,9 @@ meta = [
     "engine" : "docker",
     "output" : "target/nextflow/methods/uce",
     "viash_version" : "0.9.7",
-    "git_commit" : "da15986aa9dd403d3191b3d4d96a16115ae56945",
+    "git_commit" : "3de6edb12170029063c9612724a8c1b203d34e11",
     "git_remote" : "https://github.com/openproblems-bio/task_label_projection",
-    "git_tag" : "v2.1.0-rc1-14-gda15986"
+    "git_tag" : "v2.1.0-rc1-16-g3de6edb"
   },
   "package_config" : {
     "name" : "task_label_projection",
@@ -3717,7 +3717,9 @@ print("\\\\n>>> Preprocessing training data...", flush=True)
 # Set X to counts
 input_train.X = input_train.layers["counts"]
 # Set var names to gene symbols
-input_train.var_names = input_train.var["feature_name"]
+# as an array, so the index gets no name: a name that is also a column with other values
+# (the categorical feature_name) cannot be written
+input_train.var_names = input_train.var["feature_name"].astype(str).to_numpy()
 input_train.write_h5ad(os.path.join(model_args["dir"], "input.h5ad"))
 
 row = pd.Series()
@@ -3806,7 +3808,7 @@ print(input_test, flush=True)
 
 print("\\\\n>>> Preprocessing test data...", flush=True)
 input_test.X = input_test.layers["counts"]
-input_test.var_names = input_test.var["feature_name"]
+input_test.var_names = input_test.var["feature_name"].astype(str).to_numpy()
 input_test.write_h5ad(os.path.join(model_args["dir"], "input_test.h5ad"))
 
 row_test = pd.Series()

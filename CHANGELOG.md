@@ -24,6 +24,8 @@ Follows version 2.0.0 of the [task template](https://github.com/openproblems-bio
 
 * `singler`, `seurat_transferdata`: write the prediction with Python anndata, as `anndataR::write_zarr()` writes the strings in `uns` so that Python reads them back as `"['singler']"` (scverse/anndataR#608) (PR #54).
 
+* `uce`: set the gene symbols as `var_names` without an index name. The common datasets in LaminDB store `feature_name` as categorical, and anndata refuses to write an index whose name is also a column with other values (PR #54).
+
 * `scgpt_zeroshot`: drop the `anndata<0.12` and `zarr<3` pins, which cannot read zarr v3, and build the embedding AnnData itself instead of with `embed_data(return_new_adata=True)` (PR #54).
 
 # task_label_projection 2.1.0

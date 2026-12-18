@@ -3427,9 +3427,9 @@ meta = [
     "engine" : "docker",
     "output" : "target/nextflow/metrics/accuracy",
     "viash_version" : "0.9.7",
-    "git_commit" : "da15986aa9dd403d3191b3d4d96a16115ae56945",
+    "git_commit" : "3de6edb12170029063c9612724a8c1b203d34e11",
     "git_remote" : "https://github.com/openproblems-bio/task_label_projection",
-    "git_tag" : "v2.1.0-rc1-14-gda15986"
+    "git_tag" : "v2.1.0-rc1-16-g3de6edb"
   },
   "package_config" : {
     "name" : "task_label_projection",

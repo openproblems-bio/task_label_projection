@@ -454,9 +454,9 @@ ENV OPENBLAS_NUM_THREADS=4
 ENV MKL_NUM_THREADS=4
 ENV NUMBA_NUM_THREADS=4
 LABEL org.opencontainers.image.description="Companion container for running component methods seurat_transferdata"
-LABEL org.opencontainers.image.created="2026-12-17T22:24:22Z"
+LABEL org.opencontainers.image.created="2026-12-18T11:23:09Z"
 LABEL org.opencontainers.image.source="https://github.com/satijalab/seurat"
-LABEL org.opencontainers.image.revision="da15986aa9dd403d3191b3d4d96a16115ae56945"
+LABEL org.opencontainers.image.revision="3de6edb12170029063c9612724a8c1b203d34e11"
 LABEL org.opencontainers.image.version="build_migrate_run_benchmark"
 
 VIASHDOCKER
