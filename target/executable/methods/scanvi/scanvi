@@ -456,9 +456,9 @@ ENV OPENBLAS_NUM_THREADS=4
 ENV MKL_NUM_THREADS=4
 ENV NUMBA_NUM_THREADS=4
 LABEL org.opencontainers.image.description="Companion container for running component methods scanvi"
-LABEL org.opencontainers.image.created="2026-12-18T17:54:28Z"
+LABEL org.opencontainers.image.created="2026-12-18T18:54:50Z"
 LABEL org.opencontainers.image.source="https://github.com/scverse/scvi-tools"
-LABEL org.opencontainers.image.revision="ed8c1f993cc6de2fd3c205f2be70ade9024db5c9"
+LABEL org.opencontainers.image.revision="1a5a9e32450b1d3b1bcc39ba2ea0cfd617d9f5f0"
 LABEL org.opencontainers.image.version="build_main"
 
 VIASHDOCKER

@@ -231,62 +231,63 @@ argument_groups:
     multiple: false
     multiple_sep: ";"
 - name: "Outputs"
+  description: "Next to the results, a `report/` directory is published with the results\
+    \ processed\nas they are for the website, a quality control and an html report,\
+    \ made by\n`reporting/process_task_results`. It is for reviewing the run: if making\
+    \ it fails,\nthe results are published all the same.\n"
   arguments:
   - type: "file"
-    name: "--output_scores"
-    description: "A yaml file containing the scores of each of the methods"
+    name: "--output_results"
+    description: "A directory containing the results of the benchmark:\n\n  * `score_uns.yaml`:\
+      \ the scores of each of the methods\n  * `dataset_uns.yaml`: the metadata of\
+      \ the datasets\n  * `method_configs.yaml`: the configs of the methods\n  * `metric_configs.yaml`:\
+      \ the configs of the metrics\n  * `task_info.yaml`: the task info\n  * `runs.yaml`:\
+      \ every run of a method or metric that was attempted, with what it is, whether\
+      \ it succeeded, the resources it used and where its output is stored (see `--store_steps`)\n"
     info: null
     default:
-    - "score_uns.yaml"
+    - "results"
     must_exist: true
     create_parent: true
     required: true
     direction: "output"
     multiple: false
     multiple_sep: ";"
-  - type: "file"
-    name: "--output_method_configs"
+- name: "Versions"
+  description: "Each run in `runs.yaml` is recorded with the version of the dataset\
+    \ and of the\ncomponent it used, so a later benchmark can tell whether a run would\
+    \ be any\ndifferent. The version of a dataset is the uri of its files in LaminDB,\
+    \ if they\nwere passed as `lamin://` uris.\n"
+  arguments:
+  - type: "string"
+    name: "--component_uids"
+    description: "The uid of the LaminDB transform of each method and metric, as\n\
+      `<namespace>/<name>:<uid>`, e.g. `methods/logistic_regression:Kd9wBqdSyZ9P0000`.\n\
+      `scripts/run_benchmark/run_full_denbi.py` registers the components and passes\n\
+      their uids.\n"
     info: null
-    default:
-    - "method_configs.yaml"
-    must_exist: true
-    create_parent: true
-    required: true
-    direction: "output"
-    multiple: false
+    required: false
+    direction: "input"
+    multiple: true
     multiple_sep: ";"
-  - type: "file"
-    name: "--output_metric_configs"
+- name: "Intermediate outputs"
+  description: "By default, only the results are published. The outputs of the methods\
+    \ and\nmetrics stay in the Nextflow work directory.\n"
+  arguments:
+  - type: "string"
+    name: "--store_steps"
+    description: "The steps of which the outputs are published as well, next to the\
+      \ results.\nThe output of a step is stored at the id of its run, e.g.\n`<dataset_id>/<method_id>/<paramset_name>/prediction.anndata.zarr`.\
+      \ The dataset,\nmethod, paramset and metric of each stored output are listed\
+      \ in `runs.yaml`\nin the results, so they do not need to be derived from its\
+      \ path.\n"
     info: null
-    default:
-    - "metric_configs.yaml"
-    must_exist: true
-    create_parent: true
-    required: true
-    direction: "output"
-    multiple: false
-    multiple_sep: ";"
-  - type: "file"
-    name: "--output_dataset_info"
-    info: null
-    default:
-    - "dataset_uns.yaml"
-    must_exist: true
-    create_parent: true
-    required: true
-    direction: "output"
-    multiple: false
-    multiple_sep: ";"
-  - type: "file"
-    name: "--output_task_info"
-    info: null
-    default:
-    - "task_info.yaml"
-    must_exist: true
-    create_parent: true
-    required: true
-    direction: "output"
-    multiple: false
+    required: false
+    choices:
+    - "method"
+    - "metric"
+    direction: "input"
+    multiple: true
     multiple_sep: ";"
 - name: "Method filtering"
   description: "Use these arguments to filter methods by name. By default, all methods\
@@ -331,6 +332,31 @@ argument_groups:
     direction: "input"
     multiple: true
     multiple_sep: ";"
+- name: "Metric filtering"
+  description: "Use these arguments to filter metrics by name. By default, all metrics\
+    \ are\nrun. If `--metrics_include` is defined, only those metrics are run. If\n\
+    `--metrics_exclude` is defined, all metrics except those specified are run.\n\
+    These arguments are mutually exclusive, so only `--metrics_include` OR\n`--metrics_exclude`\
+    \ can set but not both.\n"
+  arguments:
+  - type: "string"
+    name: "--metrics_include"
+    description: "A list of metric ids to include. If specified, only these metrics\
+      \ will be run.\n"
+    info: null
+    required: false
+    direction: "input"
+    multiple: true
+    multiple_sep: ";"
+  - type: "string"
+    name: "--metrics_exclude"
+    description: "A list of metric ids to exclude. If specified, all metrics except\
+      \ the ones listed will be run.\n"
+    info: null
+    required: false
+    direction: "input"
+    multiple: true
+    multiple_sep: ";"
 resources:
 - type: "nextflow_script"
   path: "main.nf"
@@ -347,6 +373,11 @@ scope:
   target: "public"
 dependencies:
 - name: "utils/extract_uns_metadata"
+  repository:
+    type: "github"
+    repo: "openproblems-bio/openproblems"
+    tag: "v2.2.0"
+- name: "reporting/process_task_results"
   repository:
     type: "github"
     repo: "openproblems-bio/openproblems"
@@ -460,11 +491,12 @@ build_info:
   output: "target/nextflow/workflows/run_benchmark"
   executable: "target/nextflow/workflows/run_benchmark/main.nf"
   viash_version: "0.9.7"
-  git_commit: "ed8c1f993cc6de2fd3c205f2be70ade9024db5c9"
+  git_commit: "1a5a9e32450b1d3b1bcc39ba2ea0cfd617d9f5f0"
   git_remote: "https://github.com/openproblems-bio/task_label_projection"
-  git_tag: "v2.1.0-rc1-10-ged8c1f9"
+  git_tag: "v2.1.0-rc1-11-g1a5a9e3"
   dependencies:
   - "target/dependencies/github/openproblems-bio/openproblems/v2.2.0/nextflow/utils/extract_uns_metadata"
+  - "target/dependencies/github/openproblems-bio/openproblems/v2.2.0/nextflow/reporting/process_task_results"
   - "target/nextflow/control_methods/majority_vote"
   - "target/nextflow/control_methods/random_labels"
   - "target/nextflow/control_methods/true_labels"
@@ -511,6 +543,7 @@ package_config:
     \ batches, and the task of each method is to\ntrain a cell type classifer on the\
     \ training set and project those labels\nonto the test set.\n"
   info:
+    task_template_version: "2.0.0"
     image: "thumbnail.svg"
     test_resources:
     - path: "lamin://openproblems-bio/openproblems/artifact/UB9f26qBAQlddMA10000"

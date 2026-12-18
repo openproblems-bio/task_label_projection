@@ -3563,9 +3563,9 @@ meta = [
     "engine" : "docker",
     "output" : "target/nextflow/methods/scprint",
     "viash_version" : "0.9.7",
-    "git_commit" : "ed8c1f993cc6de2fd3c205f2be70ade9024db5c9",
+    "git_commit" : "1a5a9e32450b1d3b1bcc39ba2ea0cfd617d9f5f0",
     "git_remote" : "https://github.com/openproblems-bio/task_label_projection",
-    "git_tag" : "v2.1.0-rc1-10-ged8c1f9"
+    "git_tag" : "v2.1.0-rc1-11-g1a5a9e3"
   },
   "package_config" : {
     "name" : "task_label_projection",
@@ -3574,6 +3574,7 @@ meta = [
     "summary" : "Automated cell type annotation from rich, labeled reference data",
     "description" : "A major challenge for integrating single cell datasets is creating matching\ncell type annotations for each cell. One of the most common strategies for\nannotating cell types is referred to as\n[\\"cluster-then-annotate\\"](https://www.nature.com/articles/s41576-018-0088-9)\nwhereby cells are aggregated into clusters based on feature similarity and\nthen manually characterized based on differential gene expression or previously\nidentified marker genes. Recently, methods have emerged to build on this\nstrategy and annotate cells using\n[known marker genes](https://www.nature.com/articles/s41592-019-0535-3).\nHowever, these strategies pose a difficulty for integrating atlas-scale\ndatasets as the particular annotations may not match.\n\nTo ensure that the cell type labels in newly generated datasets match\nexisting reference datasets, some methods align cells to a previously\nannotated [reference dataset](https://academic.oup.com/bioinformatics/article/35/22/4688/54802990)\nand then _project_ labels from the reference to the new dataset.\n\nHere, we compare methods for annotation based on a reference dataset.\nThe datasets consist of two or more samples of single cell profiles that\nhave been manually annotated with matching labels. These datasets are then\nsplit into training and test batches, and the task of each method is to\ntrain a cell type classifer on the training set and project those labels\nonto the test set.\n",
     "info" : {
+      "task_template_version" : "2.0.0",
       "image" : "thumbnail.svg",
       "test_resources" : [
         {

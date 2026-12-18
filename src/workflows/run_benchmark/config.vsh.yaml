@@ -20,33 +20,57 @@ argument_groups:
         direction: input
         required: true
   - name: Outputs
+    description: |
+      Next to the results, a `report/` directory is published with the results processed
+      as they are for the website, a quality control and an html report, made by
+      `reporting/process_task_results`. It is for reviewing the run: if making it fails,
+      the results are published all the same.
     arguments:
-      - name: "--output_scores"
+      - name: "--output_results"
         type: file
         required: true
         direction: output
-        description: A yaml file containing the scores of each of the methods
-        default: score_uns.yaml
-      - name: "--output_method_configs"
-        type: file
-        required: true
-        direction: output
-        default: method_configs.yaml
-      - name: "--output_metric_configs"
-        type: file
-        required: true
-        direction: output
-        default: metric_configs.yaml
-      - name: "--output_dataset_info"
-        type: file
-        required: true
-        direction: output
-        default: dataset_uns.yaml
-      - name: "--output_task_info"
-        type: file
-        required: true
-        direction: output
-        default: task_info.yaml
+        description: |
+          A directory containing the results of the benchmark:
+
+            * `score_uns.yaml`: the scores of each of the methods
+            * `dataset_uns.yaml`: the metadata of the datasets
+            * `method_configs.yaml`: the configs of the methods
+            * `metric_configs.yaml`: the configs of the metrics
+            * `task_info.yaml`: the task info
+            * `runs.yaml`: every run of a method or metric that was attempted, with what it is, whether it succeeded, the resources it used and where its output is stored (see `--store_steps`)
+        default: results
+  - name: Versions
+    description: |
+      Each run in `runs.yaml` is recorded with the version of the dataset and of the
+      component it used, so a later benchmark can tell whether a run would be any
+      different. The version of a dataset is the uri of its files in LaminDB, if they
+      were passed as `lamin://` uris.
+    arguments:
+      - name: "--component_uids"
+        type: string
+        multiple: true
+        required: false
+        description: |
+          The uid of the LaminDB transform of each method and metric, as
+          `<namespace>/<name>:<uid>`, e.g. `methods/logistic_regression:Kd9wBqdSyZ9P0000`.
+          `scripts/run_benchmark/run_full_denbi.py` registers the components and passes
+          their uids.
+  - name: Intermediate outputs
+    description: |
+      By default, only the results are published. The outputs of the methods and
+      metrics stay in the Nextflow work directory.
+    arguments:
+      - name: "--store_steps"
+        type: string
+        multiple: true
+        choices: [method, metric]
+        description: |
+          The steps of which the outputs are published as well, next to the results.
+          The output of a step is stored at the id of its run, e.g.
+          `<dataset_id>/<method_id>/<paramset_name>/prediction.anndata.zarr`. The dataset,
+          method, paramset and metric of each stored output are listed in `runs.yaml`
+          in the results, so they do not need to be derived from its path.
   - name: Method filtering
     description: |
       Use these arguments to filter methods by name. By default, all methods are
@@ -85,6 +109,24 @@ argument_groups:
         description: |
           A list of method ids to exclude. If specified, all methods except the ones listed will be run.
           For parameterised methods, a single paramset can be excluded as `<method_id>.<paramset_name>`, e.g. `scprint.large`.
+  - name: Metric filtering
+    description: |
+      Use these arguments to filter metrics by name. By default, all metrics are
+      run. If `--metrics_include` is defined, only those metrics are run. If
+      `--metrics_exclude` is defined, all metrics except those specified are run.
+      These arguments are mutually exclusive, so only `--metrics_include` OR
+      `--metrics_exclude` can set but not both.
+    arguments:
+      - name: "--metrics_include"
+        type: string
+        multiple: true
+        description: |
+          A list of metric ids to include. If specified, only these metrics will be run.
+      - name: "--metrics_exclude"
+        type: string
+        multiple: true
+        description: |
+          A list of metric ids to exclude. If specified, all metrics except the ones listed will be run.
 
 resources:
   - type: nextflow_script
@@ -96,6 +138,8 @@ resources:
 
 dependencies:
   - name: utils/extract_uns_metadata
+    repository: openproblems
+  - name: reporting/process_task_results
     repository: openproblems
   - name: control_methods/majority_vote
   - name: control_methods/random_labels
