@@ -44,11 +44,11 @@ info:
     uns:
       - type: string
         name: dataset_id
-        description: "A unique identifier for the dataset"
+        description: A unique identifier for the dataset.
         required: true
-      - name: dataset_organism
-        type: string
-        description: The organism of the sample in the dataset.
+      - type: string
+        name: dataset_organism
+        description: 'The organism of every observation, such as `Mus musculus`, or `mixed` when the observations differ.'
         required: true
       - type: string
         name: normalization_id
