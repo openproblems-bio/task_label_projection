@@ -18,7 +18,7 @@ Follows version 2.0.1 of the [task template](https://github.com/openproblems-bio
 
 * Update `common` to the commit of task_template 2.0.0, `openproblems` to v2.2.0 instead of `build/main`, and the GitHub Actions to v7 (PR #52).
 
-* `src/api`: describe the `dataset_*` fields of the common datasets, the training and test data and the solution as the common datasets of `openproblems-bio/datasets` v0.2.1 do: `dataset_url` is required, `dataset_reference` is a list of DOIs or BibTeX entries and `dataset_organism` is the name of the organism, such as `Homo sapiens` (task_template 2.0.1).
+* `src/api`: describe the `dataset_*` fields of the common datasets, the training and test data and the solution as the common datasets of `openproblems-bio/datasets` v0.2.1 do: `dataset_url` is required, `dataset_reference` is a list of DOIs or BibTeX entries and `dataset_organism` is the name of the organism, such as `Homo sapiens` (task_template 2.0.1, PR #56).
 
 ## BUG FIXES
 
