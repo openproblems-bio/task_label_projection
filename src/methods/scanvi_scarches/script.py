@@ -4,9 +4,9 @@ import scvi
 
 ## VIASH START
 par = {
-    "input_train": "resources_test/task_label_projection/cxg_immune_cell_atlas/train.h5ad",
-    "input_test": "resources_test/task_label_projection/cxg_immune_cell_atlas/test.h5ad",
-    "output": "output.h5ad",
+    "input_train": "resources_test/task_label_projection/cxg_immune_cell_atlas/train.anndata.zarr",
+    "input_test": "resources_test/task_label_projection/cxg_immune_cell_atlas/test.anndata.zarr",
+    "output": "output.anndata.zarr",
     "n_latent": 30,
     "n_layers": 2,
     "n_hidden": 128,
@@ -17,8 +17,8 @@ meta = {"name": "scanvi_xgboost"}
 ## VIASH END
 
 print("Reading input files", flush=True)
-input_train = ad.read_h5ad(par["input_train"])
-input_test = ad.read_h5ad(par["input_test"])
+input_train = ad.read_zarr(par["input_train"])
+input_test = ad.read_zarr(par["input_test"])
 input_train.X = input_train.layers["counts"]
 input_test.X = input_test.layers["counts"]
 
@@ -69,4 +69,4 @@ output = ad.AnnData(
 )
 
 print("Write output data", flush=True)
-output.write_h5ad(par['output'], compression="gzip")
+output.write_zarr(par['output'])

@@ -19,9 +19,9 @@ from sklearn.model_selection import train_test_split
 
 ## VIASH START
 par = {
-    "input_train": "resources_test/task_label_projection/cxg_immune_cell_atlas/train.h5ad",
-    "input_test": "resources_test/task_label_projection/cxg_immune_cell_atlas/test.h5ad",
-    "output": "output.h5ad",
+    "input_train": "resources_test/task_label_projection/cxg_immune_cell_atlas/train.anndata.zarr",
+    "input_test": "resources_test/task_label_projection/cxg_immune_cell_atlas/test.anndata.zarr",
+    "output": "output.anndata.zarr",
     "model_name": "scGPT_human",
     "model": None,
 }
@@ -40,10 +40,10 @@ print(f"====== scGPT version {scgpt.__version__} ======", flush=True)
 
 ################### READ INPUT DATA ###################
 print("\n>>> Reading input files...", flush=True)
-input_train = ad.read_h5ad(par["input_train"])
-input_test = ad.read_h5ad(par["input_test"])
+input_train = ad.read_zarr(par["input_train"])
+input_test = ad.read_zarr(par["input_test"])
 
-if input_train.uns["dataset_organism"] != "homo_sapiens":
+if input_train.uns["dataset_organism"] != "Homo sapiens":
     exit_non_applicable(
         f"scGPT can only be used with human data "
         f"(dataset_organism == \"{input_train.uns['dataset_organism']}\")"
@@ -193,7 +193,7 @@ input_train = input_train[:, input_train.var["id_in_vocab"] >= 0]
 input_test.var["id_in_vocab"] = [
     1 if gene in vocab else -1 for gene in input_test.var["feature_name"]
 ]
-input_test = input_test[:, input_train.var["id_in_vocab"] >= 0]
+input_test = input_test[:, input_test.var["id_in_vocab"] >= 0]
 
 gene_ids_in_vocab = np.array(input_train.var["id_in_vocab"]) + np.array(
     input_test.var["id_in_vocab"]
@@ -501,4 +501,4 @@ output = ad.AnnData(
         "normalization_id": input_test.uns["normalization_id"],
     },
 )
-output.write_h5ad(par["output"], compression="gzip")
+output.write_zarr(par["output"])

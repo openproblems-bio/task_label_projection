@@ -15,9 +15,9 @@ from scprint import scPrint
 
 ## VIASH START
 par = {
-    "input_train": "resources_test/task_label_projection/cxg_immune_cell_atlas/train.h5ad",
-    "input_test": "resources_test/task_label_projection/cxg_immune_cell_atlas/test.h5ad",
-    "output": "output.h5ad",
+    "input_train": "resources_test/task_label_projection/cxg_immune_cell_atlas/train.anndata.zarr",
+    "input_test": "resources_test/task_label_projection/cxg_immune_cell_atlas/test.anndata.zarr",
+    "output": "output.anndata.zarr",
     "model_name": "medium-v1.5",
     "model": None,
     "infer_matches": "direct",
@@ -50,18 +50,24 @@ def embed_in_chunks(embedder, model, adata, chunk_size):
 os.environ["PYTORCH_CUDA_ALLOC_CONF"] = "expandable_segments:True"
 
 print("\n>>> Reading input data...", flush=True)
-input_train = ad.read_h5ad(par["input_train"])
-input_test = ad.read_h5ad(par["input_test"])
+input_train = ad.read_zarr(par["input_train"])
+input_test = ad.read_zarr(par["input_test"])
+# with pandas<3, the obs names read from the zarr inputs are nullable strings,
+# which anndata only writes when allowed to
+ad.settings.allow_write_nullable_strings = True
+# anndata 0.12 writes zarr v2 by default, which cannot be sharded as
+# ANNDATA_AUTO_SHARD_ZARR_V3 asks; write v3 like the other components
+ad.settings.zarr_write_format = 3
 
 input_test_uns = input_test.uns.copy()
 input_test_obs = input_test.obs.copy()
 
 print("\n>>> Preprocessing input data...", flush=True)
 # store organism ontology term id
-if input_train.uns["dataset_organism"] == "homo_sapiens":
+if input_train.uns["dataset_organism"] == "Homo sapiens":
     input_train.obs["organism_ontology_term_id"] = "NCBITaxon:9606"
     input_test.obs["organism_ontology_term_id"] = "NCBITaxon:9606"
-elif input_train.uns["dataset_organism"] == "mus_musculus":
+elif input_train.uns["dataset_organism"] == "Mus musculus":
     input_train.obs["organism_ontology_term_id"] = "NCBITaxon:10090"
     input_test.obs["organism_ontology_term_id"] = "NCBITaxon:10090"
 else:
@@ -281,6 +287,6 @@ output = ad.AnnData(
 )
 
 print("\n>>> Writing output AnnData to file...", flush=True)
-output.write_h5ad(par["output"], compression="gzip")
+output.write_zarr(par["output"])
 
 print("\n>>> Done!", flush=True)

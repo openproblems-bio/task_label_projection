@@ -5,9 +5,9 @@ library(Matrix, warn.conflicts = FALSE)
 
 ## VIASH START
 par <- list(
-  input_train = "resources_test/task_label_projection/cxg_immune_cell_atlas/train.h5ad",
-  input_test = "resources_test/task_label_projection/cxg_immune_cell_atlas/test.h5ad",
-  output = "output.h5ad"
+  input_train = "resources_test/task_label_projection/cxg_immune_cell_atlas/train.anndata.zarr",
+  input_test = "resources_test/task_label_projection/cxg_immune_cell_atlas/test.anndata.zarr",
+  output = "output.anndata.zarr"
 )
 meta <- list(
   name = "singler"
@@ -15,8 +15,8 @@ meta <- list(
 ## VIASH END
 
 cat(">> Load input data\n")
-input_train <- read_h5ad(par$input_train)
-input_test <- read_h5ad(par$input_test)
+input_train <- read_zarr(par$input_train)
+input_test <- read_zarr(par$input_test)
 
 test_mat <- t(input_test$layers[["normalized"]])
 if (inherits(test_mat, "dgRMatrix")) {
@@ -49,4 +49,14 @@ output <- AnnData(
 )
 
 cat(">> Write output to file\n")
-output$write_h5ad(par$output, compression = "gzip")
+# anndataR::write_zarr() writes the strings in uns so that Python reads them back as
+# "['x']" (scverse/anndataR#608), so write h5ad and convert it with Python anndata
+tmp_h5ad <- tempfile(fileext = ".h5ad")
+output$write_h5ad(tmp_h5ad)
+status <- system2("python3", c(
+  "-c", shQuote("import sys, anndata as ad; ad.read_h5ad(sys.argv[1]).write_zarr(sys.argv[2])"),
+  shQuote(tmp_h5ad), shQuote(par$output)
+))
+if (status != 0) {
+  stop("Converting the output to zarr failed")
+}
