@@ -454,9 +454,9 @@ ENV OPENBLAS_NUM_THREADS=4
 ENV MKL_NUM_THREADS=4
 ENV NUMBA_NUM_THREADS=4
 LABEL org.opencontainers.image.description="Companion container for running component methods knn"
-LABEL org.opencontainers.image.created="2026-12-18T13:25:13Z"
+LABEL org.opencontainers.image.created="2026-12-18T13:26:53Z"
 LABEL org.opencontainers.image.source="https://github.com/scikit-learn/scikit-learn"
-LABEL org.opencontainers.image.revision="8c1b4e99d4a16b98fb9ec46ad7a0f4086393d47e"
+LABEL org.opencontainers.image.revision="83741e7c4f6e6a991a393176ae6376484bd88dd2"
 LABEL org.opencontainers.image.version="build_main"
 
 VIASHDOCKER
@@ -588,17 +588,17 @@ function ViashHelp {
   echo "    --input_train"
   echo "        type: file, required parameter, file must exist"
   echo "        example:"
-  echo "resources_test/task_label_projection/cxg_immune_cell_atlas/train.h5ad"
+  echo "resources_test/task_label_projection/cxg_immune_cell_atlas/train.anndata.zarr"
   echo ""
   echo "    --input_test"
   echo "        type: file, required parameter, file must exist"
   echo "        example:"
-  echo "resources_test/task_label_projection/cxg_immune_cell_atlas/test.h5ad"
+  echo "resources_test/task_label_projection/cxg_immune_cell_atlas/test.anndata.zarr"
   echo ""
   echo "    --output"
   echo "        type: file, required parameter, output, file must exist"
   echo "        example:"
-  echo "resources_test/task_label_projection/cxg_immune_cell_atlas/prediction.h5ad"
+  echo "resources_test/task_label_projection/cxg_immune_cell_atlas/prediction.anndata.zarr"
   echo ""
   echo "Viash built in Computational Requirements:"
   echo "    ---cpus=INT"
@@ -1100,8 +1100,8 @@ dep = {
 ## VIASH END
 
 print("Load input data", flush=True)
-input_train = ad.read_h5ad(par['input_train'])
-input_test = ad.read_h5ad(par['input_test'])
+input_train = ad.read_zarr(par['input_train'])
+input_test = ad.read_zarr(par['input_test'])
 
 print("Fit to train data", flush=True)
 classifier = sklearn.neighbors.KNeighborsClassifier()
@@ -1124,7 +1124,7 @@ output = ad.AnnData(
 )
 
 print("Write output data", flush=True)
-output.write_h5ad(par['output'], compression="gzip")
+output.write_zarr(par['output'])
 VIASHMAIN
 python -B "\$tempscript" &
 wait "\$!"

@@ -451,9 +451,9 @@ ENV OPENBLAS_NUM_THREADS=4
 ENV MKL_NUM_THREADS=4
 ENV NUMBA_NUM_THREADS=4
 LABEL org.opencontainers.image.description="Companion container for running component data_processors process_dataset"
-LABEL org.opencontainers.image.created="2026-12-18T13:25:13Z"
+LABEL org.opencontainers.image.created="2026-12-18T13:26:52Z"
 LABEL org.opencontainers.image.source="https://github.com/openproblems-bio/task_label_projection"
-LABEL org.opencontainers.image.revision="8c1b4e99d4a16b98fb9ec46ad7a0f4086393d47e"
+LABEL org.opencontainers.image.revision="83741e7c4f6e6a991a393176ae6376484bd88dd2"
 LABEL org.opencontainers.image.version="build_main"
 
 VIASHDOCKER
@@ -576,22 +576,23 @@ function ViashHelp {
   echo "Arguments:"
   echo "    --input"
   echo "        type: file, required parameter, file must exist"
-  echo "        example: resources_test/common/cxg_immune_cell_atlas/dataset.h5ad"
+  echo "        example:"
+  echo "resources_test/common/cxg_immune_cell_atlas/dataset.anndata.zarr"
   echo ""
   echo "    --output_train"
   echo "        type: file, required parameter, output, file must exist"
   echo "        example:"
-  echo "resources_test/task_label_projection/cxg_immune_cell_atlas/train.h5ad"
+  echo "resources_test/task_label_projection/cxg_immune_cell_atlas/train.anndata.zarr"
   echo ""
   echo "    --output_test"
   echo "        type: file, required parameter, output, file must exist"
   echo "        example:"
-  echo "resources_test/task_label_projection/cxg_immune_cell_atlas/test.h5ad"
+  echo "resources_test/task_label_projection/cxg_immune_cell_atlas/test.anndata.zarr"
   echo ""
   echo "    --output_solution"
   echo "        type: file, required parameter, output, file must exist"
   echo "        example:"
-  echo "resources_test/task_label_projection/cxg_immune_cell_atlas/solution.h5ad"
+  echo "resources_test/task_label_projection/cxg_immune_cell_atlas/solution.anndata.zarr"
   echo ""
   echo "    --obs_label"
   echo "        type: string"
@@ -1219,7 +1220,7 @@ if par["seed"] is not None:
     random.seed(par["seed"])
 
 print(">> Load data", flush=True)
-adata = ad.read_h5ad(par["input"])
+adata = ad.read_zarr(par["input"])
 print("input:", adata)
 
 print(">> Load config", flush=True)
@@ -1273,9 +1274,9 @@ output_solution = subset_h5ad_by_format(
 )
 
 print(">> Writing data", flush=True)
-output_train.write_h5ad(par["output_train"])
-output_test.write_h5ad(par["output_test"])
-output_solution.write_h5ad(par["output_solution"])
+output_train.write_zarr(par["output_train"])
+output_test.write_zarr(par["output_test"])
+output_solution.write_zarr(par["output_solution"])
 VIASHMAIN
 python -B "\$tempscript" &
 wait "\$!"

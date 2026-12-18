@@ -454,9 +454,9 @@ ENV OPENBLAS_NUM_THREADS=4
 ENV MKL_NUM_THREADS=4
 ENV NUMBA_NUM_THREADS=4
 LABEL org.opencontainers.image.description="Companion container for running component methods naive_bayes"
-LABEL org.opencontainers.image.created="2026-12-18T13:25:12Z"
+LABEL org.opencontainers.image.created="2026-12-18T13:26:52Z"
 LABEL org.opencontainers.image.source="https://github.com/scikit-learn/scikit-learn"
-LABEL org.opencontainers.image.revision="8c1b4e99d4a16b98fb9ec46ad7a0f4086393d47e"
+LABEL org.opencontainers.image.revision="83741e7c4f6e6a991a393176ae6376484bd88dd2"
 LABEL org.opencontainers.image.version="build_main"
 
 VIASHDOCKER
@@ -593,17 +593,17 @@ function ViashHelp {
   echo "    --input_train"
   echo "        type: file, required parameter, file must exist"
   echo "        example:"
-  echo "resources_test/task_label_projection/cxg_immune_cell_atlas/train.h5ad"
+  echo "resources_test/task_label_projection/cxg_immune_cell_atlas/train.anndata.zarr"
   echo ""
   echo "    --input_test"
   echo "        type: file, required parameter, file must exist"
   echo "        example:"
-  echo "resources_test/task_label_projection/cxg_immune_cell_atlas/test.h5ad"
+  echo "resources_test/task_label_projection/cxg_immune_cell_atlas/test.anndata.zarr"
   echo ""
   echo "    --output"
   echo "        type: file, required parameter, output, file must exist"
   echo "        example:"
-  echo "resources_test/task_label_projection/cxg_immune_cell_atlas/prediction.h5ad"
+  echo "resources_test/task_label_projection/cxg_immune_cell_atlas/prediction.anndata.zarr"
   echo ""
   echo "Viash built in Computational Requirements:"
   echo "    ---cpus=INT"

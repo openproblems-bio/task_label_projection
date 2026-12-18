@@ -1,10 +1,10 @@
 type: file
-example: "resources_test/task_label_projection/cxg_immune_cell_atlas/test.h5ad"
+example: "resources_test/task_label_projection/cxg_immune_cell_atlas/test.anndata.zarr"
 label: "Test data"
 summary: "The test data (without labels)"
 info:
   format:
-    type: h5ad
+    type: anndata_zarr
     layers: 
       - type: integer
         name: counts

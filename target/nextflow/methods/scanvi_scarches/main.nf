@@ -3054,7 +3054,7 @@ meta = [
           "summary" : "The training data",
           "info" : {
             "format" : {
-              "type" : "h5ad",
+              "type" : "anndata_zarr",
               "layers" : [
                 {
                   "type" : "integer",
@@ -3140,7 +3140,7 @@ meta = [
             }
           },
           "example" : [
-            "resources_test/task_label_projection/cxg_immune_cell_atlas/train.h5ad"
+            "resources_test/task_label_projection/cxg_immune_cell_atlas/train.anndata.zarr"
           ],
           "must_exist" : true,
           "create_parent" : true,
@@ -3156,7 +3156,7 @@ meta = [
           "summary" : "The test data (without labels)",
           "info" : {
             "format" : {
-              "type" : "h5ad",
+              "type" : "anndata_zarr",
               "layers" : [
                 {
                   "type" : "integer",
@@ -3236,7 +3236,7 @@ meta = [
             }
           },
           "example" : [
-            "resources_test/task_label_projection/cxg_immune_cell_atlas/test.h5ad"
+            "resources_test/task_label_projection/cxg_immune_cell_atlas/test.anndata.zarr"
           ],
           "must_exist" : true,
           "create_parent" : true,
@@ -3252,7 +3252,7 @@ meta = [
           "summary" : "The prediction file",
           "info" : {
             "format" : {
-              "type" : "h5ad",
+              "type" : "anndata_zarr",
               "obs" : [
                 {
                   "type" : "string",
@@ -3284,7 +3284,7 @@ meta = [
             }
           },
           "example" : [
-            "resources_test/task_label_projection/cxg_immune_cell_atlas/prediction.h5ad"
+            "resources_test/task_label_projection/cxg_immune_cell_atlas/prediction.anndata.zarr"
           ],
           "must_exist" : true,
           "create_parent" : true,
@@ -3502,9 +3502,9 @@ meta = [
     "engine" : "docker",
     "output" : "target/nextflow/methods/scanvi_scarches",
     "viash_version" : "0.9.7",
-    "git_commit" : "8c1b4e99d4a16b98fb9ec46ad7a0f4086393d47e",
+    "git_commit" : "83741e7c4f6e6a991a393176ae6376484bd88dd2",
     "git_remote" : "https://github.com/openproblems-bio/task_label_projection",
-    "git_tag" : "v2.1.0-rc1-8-g8c1b4e9"
+    "git_tag" : "v2.1.0-rc1-9-g83741e7"
   },
   "package_config" : {
     "name" : "task_label_projection",
@@ -3516,14 +3516,13 @@ meta = [
       "image" : "thumbnail.svg",
       "test_resources" : [
         {
-          "type" : "s3",
-          "path" : "s3://openproblems-data/resources_test/common/cxg_immune_cell_atlas/",
-          "dest" : "resources_test/common/cxg_immune_cell_atlas"
+          "path" : "lamin://openproblems-bio/openproblems/artifact/UB9f26qBAQlddMA10000",
+          "dest" : "resources_test/common/cxg_immune_cell_atlas/dataset.anndata.zarr"
         },
         {
-          "type" : "s3",
-          "path" : "s3://openproblems-data/resources_test/task_label_projection/",
-          "dest" : "resources_test/task_label_projection"
+          "path" : "lamin://openproblems-bio/openproblems-staging/collection/FgJGsypdxFo8NoX70000",
+          "dest" : "resources_test/task_label_projection/cxg_immune_cell_atlas",
+          "strip_prefix" : "resources_test/task_label_projection/cxg_immune_cell_atlas/"
         }
       ]
     },

@@ -3054,7 +3054,7 @@ meta = [
           "summary" : "A subset of the common dataset.",
           "info" : {
             "format" : {
-              "type" : "h5ad",
+              "type" : "anndata_zarr",
               "layers" : [
                 {
                   "type" : "integer",
@@ -3170,7 +3170,7 @@ meta = [
             }
           },
           "example" : [
-            "resources_test/common/cxg_immune_cell_atlas/dataset.h5ad"
+            "resources_test/common/cxg_immune_cell_atlas/dataset.anndata.zarr"
           ],
           "must_exist" : true,
           "create_parent" : true,
@@ -3186,7 +3186,7 @@ meta = [
           "summary" : "The training data",
           "info" : {
             "format" : {
-              "type" : "h5ad",
+              "type" : "anndata_zarr",
               "layers" : [
                 {
                   "type" : "integer",
@@ -3272,7 +3272,7 @@ meta = [
             }
           },
           "example" : [
-            "resources_test/task_label_projection/cxg_immune_cell_atlas/train.h5ad"
+            "resources_test/task_label_projection/cxg_immune_cell_atlas/train.anndata.zarr"
           ],
           "must_exist" : true,
           "create_parent" : true,
@@ -3288,7 +3288,7 @@ meta = [
           "summary" : "The test data (without labels)",
           "info" : {
             "format" : {
-              "type" : "h5ad",
+              "type" : "anndata_zarr",
               "layers" : [
                 {
                   "type" : "integer",
@@ -3368,7 +3368,7 @@ meta = [
             }
           },
           "example" : [
-            "resources_test/task_label_projection/cxg_immune_cell_atlas/test.h5ad"
+            "resources_test/task_label_projection/cxg_immune_cell_atlas/test.anndata.zarr"
           ],
           "must_exist" : true,
           "create_parent" : true,
@@ -3384,7 +3384,7 @@ meta = [
           "summary" : "The solution for the test data",
           "info" : {
             "format" : {
-              "type" : "h5ad",
+              "type" : "anndata_zarr",
               "layers" : [
                 {
                   "type" : "integer",
@@ -3500,7 +3500,7 @@ meta = [
             }
           },
           "example" : [
-            "resources_test/task_label_projection/cxg_immune_cell_atlas/solution.h5ad"
+            "resources_test/task_label_projection/cxg_immune_cell_atlas/solution.anndata.zarr"
           ],
           "must_exist" : true,
           "create_parent" : true,
@@ -3676,9 +3676,9 @@ meta = [
     "engine" : "docker",
     "output" : "target/nextflow/data_processors/process_dataset",
     "viash_version" : "0.9.7",
-    "git_commit" : "8c1b4e99d4a16b98fb9ec46ad7a0f4086393d47e",
+    "git_commit" : "83741e7c4f6e6a991a393176ae6376484bd88dd2",
     "git_remote" : "https://github.com/openproblems-bio/task_label_projection",
-    "git_tag" : "v2.1.0-rc1-8-g8c1b4e9"
+    "git_tag" : "v2.1.0-rc1-9-g83741e7"
   },
   "package_config" : {
     "name" : "task_label_projection",
@@ -3690,14 +3690,13 @@ meta = [
       "image" : "thumbnail.svg",
       "test_resources" : [
         {
-          "type" : "s3",
-          "path" : "s3://openproblems-data/resources_test/common/cxg_immune_cell_atlas/",
-          "dest" : "resources_test/common/cxg_immune_cell_atlas"
+          "path" : "lamin://openproblems-bio/openproblems/artifact/UB9f26qBAQlddMA10000",
+          "dest" : "resources_test/common/cxg_immune_cell_atlas/dataset.anndata.zarr"
         },
         {
-          "type" : "s3",
-          "path" : "s3://openproblems-data/resources_test/task_label_projection/",
-          "dest" : "resources_test/task_label_projection"
+          "path" : "lamin://openproblems-bio/openproblems-staging/collection/FgJGsypdxFo8NoX70000",
+          "dest" : "resources_test/task_label_projection/cxg_immune_cell_atlas",
+          "strip_prefix" : "resources_test/task_label_projection/cxg_immune_cell_atlas/"
         }
       ]
     },
@@ -3865,7 +3864,7 @@ if par["seed"] is not None:
     random.seed(par["seed"])
 
 print(">> Load data", flush=True)
-adata = ad.read_h5ad(par["input"])
+adata = ad.read_zarr(par["input"])
 print("input:", adata)
 
 print(">> Load config", flush=True)
@@ -3919,9 +3918,9 @@ output_solution = subset_h5ad_by_format(
 )
 
 print(">> Writing data", flush=True)
-output_train.write_h5ad(par["output_train"])
-output_test.write_h5ad(par["output_test"])
-output_solution.write_h5ad(par["output_solution"])
+output_train.write_zarr(par["output_train"])
+output_test.write_zarr(par["output_test"])
+output_solution.write_zarr(par["output_solution"])
 VIASHMAIN
 python -B "$tempscript"
 '''
