@@ -52,6 +52,12 @@ os.environ["PYTORCH_CUDA_ALLOC_CONF"] = "expandable_segments:True"
 print("\n>>> Reading input data...", flush=True)
 input_train = ad.read_zarr(par["input_train"])
 input_test = ad.read_zarr(par["input_test"])
+# with pandas<3, the obs names read from the zarr inputs are nullable strings,
+# which anndata only writes when allowed to
+ad.settings.allow_write_nullable_strings = True
+# anndata 0.12 writes zarr v2 by default, which cannot be sharded as
+# ANNDATA_AUTO_SHARD_ZARR_V3 asks; write v3 like the other components
+ad.settings.zarr_write_format = 3
 
 input_test_uns = input_test.uns.copy()
 input_test_obs = input_test.obs.copy()
