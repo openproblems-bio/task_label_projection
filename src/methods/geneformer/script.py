@@ -19,6 +19,7 @@ par = {
     "input_test": "resources_test/task_label_projection/cxg_immune_cell_atlas/test.anndata.zarr",
     "output": "output.anndata.zarr",
     "model": "Geneformer-V2-316M",
+    "model_dir": None,
 }
 meta = {"name": "geneformer"}
 ## VIASH END
@@ -83,30 +84,24 @@ else:
 
 print(model_details, flush=True)
 
+def model_file(subfolder, filename):
+    """A file of ctheodoris/Geneformer on Hugging Face: from --model_dir if provided, else downloaded."""
+    if par["model_dir"] is None:
+        return hf_hub_download(repo_id="ctheodoris/Geneformer", subfolder=subfolder, filename=filename)
+    path = os.path.join(par["model_dir"], subfolder, filename)
+    if not os.path.isfile(path):
+        raise FileNotFoundError(f"--model_dir '{par['model_dir']}' has no '{subfolder}/{filename}'")
+    return path
+
+
 print(">>> Getting model dictionary files...", flush=True)
 print(f"Dictionaries subfolder: '{dictionaries_subfolder}'")
 
 dictionary_files = {
-    "ensembl_mapping": hf_hub_download(
-        repo_id="ctheodoris/Geneformer",
-        subfolder=dictionaries_subfolder,
-        filename=f"ensembl_mapping_dict_gc{model_dataset_suffix}.pkl",
-    ),
-    "gene_median": hf_hub_download(
-        repo_id="ctheodoris/Geneformer",
-        subfolder=dictionaries_subfolder,
-        filename=f"gene_median_dictionary_gc{model_dataset_suffix}.pkl",
-    ),
-    "gene_name_id": hf_hub_download(
-        repo_id="ctheodoris/Geneformer",
-        subfolder=dictionaries_subfolder,
-        filename=f"gene_name_id_dict_gc{model_dataset_suffix}.pkl",
-    ),
-    "token": hf_hub_download(
-        repo_id="ctheodoris/Geneformer",
-        subfolder=dictionaries_subfolder,
-        filename=f"token_dictionary_gc{model_dataset_suffix}.pkl",
-    ),
+    "ensembl_mapping": model_file(dictionaries_subfolder, f"ensembl_mapping_dict_gc{model_dataset_suffix}.pkl"),
+    "gene_median": model_file(dictionaries_subfolder, f"gene_median_dictionary_gc{model_dataset_suffix}.pkl"),
+    "gene_name_id": model_file(dictionaries_subfolder, f"gene_name_id_dict_gc{model_dataset_suffix}.pkl"),
+    "token": model_file(dictionaries_subfolder, f"token_dictionary_gc{model_dataset_suffix}.pkl"),
 }
 
 print(">>> Creating working directory...", flush=True)
@@ -129,16 +124,8 @@ print(f"Working directory: '{work_dir.name}'", flush=True)
 
 print(f">>> Getting model files for model '{par['model']}'...", flush=True)
 model_files = {
-    "model": hf_hub_download(
-        repo_id="ctheodoris/Geneformer",
-        subfolder=par["model"],
-        filename="model.safetensors",
-    ),
-    "config": hf_hub_download(
-        repo_id="ctheodoris/Geneformer",
-        subfolder=par["model"],
-        filename="config.json",
-    ),
+    "model": model_file(par["model"], "model.safetensors"),
+    "config": model_file(par["model"], "config.json"),
 }
 model_dir = os.path.dirname(model_files["model"])
 

@@ -57,6 +57,13 @@ arguments:
     type: file
     description: Path to the scPRINT model.
     required: false
+  - name: --model_dir
+    type: file
+    description: |
+      A folder with the checkpoints of jkobject/scPRINT on Hugging Face, `<model_name>.ckpt`, as stored in
+      LaminDB by `scripts/create_resources/upload_models.py`. Not used if --model is provided. If neither is
+      provided, the checkpoint of --model_name is downloaded from Hugging Face.
+    required: false
   - name: --batch_size
     type: integer
     description: The size of the batches to be used in the DataLoader.

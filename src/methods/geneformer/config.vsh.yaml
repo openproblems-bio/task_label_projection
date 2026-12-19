@@ -34,6 +34,13 @@ arguments:
       - Geneformer-V2-104M
       - Geneformer-V2-316M
     default: "Geneformer-V2-316M"
+  - name: --model_dir
+    type: file
+    description: |
+      A folder with the files of ctheodoris/Geneformer on Hugging Face that --model uses, in the same
+      subfolders, as stored in LaminDB by `scripts/create_resources/upload_models.py`. If not provided,
+      they are downloaded from Hugging Face.
+    required: false
   # training parameters
   - name: --num_train_epochs
     type: integer
