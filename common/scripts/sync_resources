@@ -1,0 +1,32 @@
+#!/bin/bash
+
+# Download the test resources in `info.test_resources` of `_viash.yaml`, from LaminDB
+# (lamin:// uris) or AWS S3 (s3:// uris). Run from the root of the task repository.
+#
+# Needs uv or Docker: without uv, it runs in the uv container image.
+
+set -e
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
+if command -v uv > /dev/null; then
+  UV=(uv)
+elif command -v docker > /dev/null; then
+  # share the cache of uv on the host, so the dependencies are only downloaded once
+  UV_CACHE="${XDG_CACHE_HOME:-$HOME/.cache}/uv"
+  mkdir -p "$UV_CACHE"
+  UV=(
+    docker run --rm
+    --user "$(id -u):$(id -g)"
+    -e HOME=/tmp -e UV_CACHE_DIR=/uv_cache -v "$UV_CACHE:/uv_cache"
+    -e LAMIN_API_KEY
+    -v "$PWD:$PWD" -w "$PWD"
+    ghcr.io/astral-sh/uv:0.13-python3.13-trixie-slim
+    uv
+  )
+else
+  echo "Error: syncing the test resources needs uv (https://docs.astral.sh/uv/getting-started/installation/) or Docker" >&2
+  exit 1
+fi
+
+"${UV[@]}" run --script "$SCRIPT_DIR/../helper_functions/sync_resources.py" "$@"
