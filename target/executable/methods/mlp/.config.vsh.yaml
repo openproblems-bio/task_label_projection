@@ -307,9 +307,9 @@ build_info:
   output: "target/executable/methods/mlp"
   executable: "target/executable/methods/mlp/mlp"
   viash_version: "0.9.7"
-  git_commit: "f950236413ca18aa68375c587a8775b7e8913d0a"
+  git_commit: "7aa0ac7ef862570e46d92035e12678ab4b0fe06e"
   git_remote: "https://github.com/openproblems-bio/task_label_projection"
-  git_tag: "v2.1.0-rc1-12-gf950236"
+  git_tag: "v2.1.0-rc1-13-g7aa0ac7"
 package_config:
   name: "task_label_projection"
   version: "build_main"

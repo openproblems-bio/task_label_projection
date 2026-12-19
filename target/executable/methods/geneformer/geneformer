@@ -460,9 +460,9 @@ ENV OPENBLAS_NUM_THREADS=4
 ENV MKL_NUM_THREADS=4
 ENV NUMBA_NUM_THREADS=4
 LABEL org.opencontainers.image.description="Companion container for running component methods geneformer"
-LABEL org.opencontainers.image.created="2026-12-18T19:23:55Z"
+LABEL org.opencontainers.image.created="2026-12-19T19:14:32Z"
 LABEL org.opencontainers.image.source="https://huggingface.co/ctheodoris/Geneformer"
-LABEL org.opencontainers.image.revision="f950236413ca18aa68375c587a8775b7e8913d0a"
+LABEL org.opencontainers.image.revision="7aa0ac7ef862570e46d92035e12678ab4b0fe06e"
 LABEL org.opencontainers.image.version="build_main"
 
 VIASHDOCKER
@@ -610,6 +610,14 @@ function ViashHelp {
   echo "        choices: [ Geneformer-V1-10M, Geneformer-V2-104M, Geneformer-V2-316M ]"
   echo "        String representing the Geneformer model to use"
   echo ""
+  echo "    --model_dir"
+  echo "        type: file, file must exist"
+  echo "        A folder with the files of ctheodoris/Geneformer on Hugging Face that"
+  echo "        --model uses, in the same"
+  echo "        subfolders, as stored in LaminDB by"
+  echo "        \`scripts/create_resources/upload_models.py\`. If not provided,"
+  echo "        they are downloaded from Hugging Face."
+  echo ""
   echo "    --num_train_epochs"
   echo "        type: integer"
   echo "        Number of epochs to train the model"
@@ -714,6 +722,17 @@ while [[ $# -gt 0 ]]; do
         --model=*)
             [ -n "$VIASH_PAR_MODEL" ] && ViashError Bad arguments for option \'--model=*\': \'$VIASH_PAR_MODEL\' \& \'$2\' - you should provide exactly one argument for this option. && exit 1
             VIASH_PAR_MODEL=$(ViashRemoveFlags "$1")
+            shift 1
+            ;;
+        --model_dir)
+            [ -n "$VIASH_PAR_MODEL_DIR" ] && ViashError Bad arguments for option \'--model_dir\': \'$VIASH_PAR_MODEL_DIR\' \& \'$2\' - you should provide exactly one argument for this option. && exit 1
+            VIASH_PAR_MODEL_DIR="$2"
+            [ $# -lt 2 ] && ViashError Not enough arguments passed to --model_dir. Use "--help" to get more information on the parameters. && exit 1
+            shift 2
+            ;;
+        --model_dir=*)
+            [ -n "$VIASH_PAR_MODEL_DIR" ] && ViashError Bad arguments for option \'--model_dir=*\': \'$VIASH_PAR_MODEL_DIR\' \& \'$2\' - you should provide exactly one argument for this option. && exit 1
+            VIASH_PAR_MODEL_DIR=$(ViashRemoveFlags "$1")
             shift 1
             ;;
         --num_train_epochs)
@@ -970,6 +989,10 @@ if [ ! -z "$VIASH_PAR_INPUT_TEST" ] && [ ! -e "$VIASH_PAR_INPUT_TEST" ]; then
   ViashError "Input file '$VIASH_PAR_INPUT_TEST' does not exist."
   exit 1
 fi
+if [ ! -z "$VIASH_PAR_MODEL_DIR" ] && [ ! -e "$VIASH_PAR_MODEL_DIR" ]; then
+  ViashError "Input file '$VIASH_PAR_MODEL_DIR' does not exist."
+  exit 1
+fi
 
 # check whether parameters values are of the right type
 if [[ -n "$VIASH_PAR_NUM_TRAIN_EPOCHS" ]]; then
@@ -1097,6 +1120,10 @@ if [ ! -z "$VIASH_PAR_OUTPUT" ]; then
   VIASH_PAR_OUTPUT=$(ViashDockerAutodetectMount "$VIASH_PAR_OUTPUT")
   VIASH_CHOWN_VARS+=( "$VIASH_PAR_OUTPUT" )
 fi
+if [ ! -z "$VIASH_PAR_MODEL_DIR" ]; then
+  VIASH_DIRECTORY_MOUNTS+=( "$(ViashDockerAutodetectMountArg "$VIASH_PAR_MODEL_DIR")" )
+  VIASH_PAR_MODEL_DIR=$(ViashDockerAutodetectMount "$VIASH_PAR_MODEL_DIR")
+fi
 if [ ! -z "$VIASH_META_RESOURCES_DIR" ]; then
   VIASH_DIRECTORY_MOUNTS+=( "$(ViashDockerAutodetectMountArg "$VIASH_META_RESOURCES_DIR")" )
   VIASH_META_RESOURCES_DIR=$(ViashDockerAutodetectMount "$VIASH_META_RESOURCES_DIR")
@@ -1186,6 +1213,7 @@ par = {
   'input_test': $( if [ ! -z ${VIASH_PAR_INPUT_TEST+x} ]; then echo "r'${VIASH_PAR_INPUT_TEST//\'/\'\"\'\"r\'}'"; else echo None; fi ),
   'output': $( if [ ! -z ${VIASH_PAR_OUTPUT+x} ]; then echo "r'${VIASH_PAR_OUTPUT//\'/\'\"\'\"r\'}'"; else echo None; fi ),
   'model': $( if [ ! -z ${VIASH_PAR_MODEL+x} ]; then echo "r'${VIASH_PAR_MODEL//\'/\'\"\'\"r\'}'"; else echo None; fi ),
+  'model_dir': $( if [ ! -z ${VIASH_PAR_MODEL_DIR+x} ]; then echo "r'${VIASH_PAR_MODEL_DIR//\'/\'\"\'\"r\'}'"; else echo None; fi ),
   'num_train_epochs': $( if [ ! -z ${VIASH_PAR_NUM_TRAIN_EPOCHS+x} ]; then echo "int(r'${VIASH_PAR_NUM_TRAIN_EPOCHS//\'/\'\"\'\"r\'}')"; else echo None; fi ),
   'warmup_steps': $( if [ ! -z ${VIASH_PAR_WARMUP_STEPS+x} ]; then echo "int(r'${VIASH_PAR_WARMUP_STEPS//\'/\'\"\'\"r\'}')"; else echo None; fi ),
   'max_trials': $( if [ ! -z ${VIASH_PAR_MAX_TRIALS+x} ]; then echo "int(r'${VIASH_PAR_MAX_TRIALS//\'/\'\"\'\"r\'}')"; else echo None; fi )
@@ -1276,30 +1304,24 @@ else:
 
 print(model_details, flush=True)
 
+def model_file(subfolder, filename):
+    """A file of ctheodoris/Geneformer on Hugging Face: from --model_dir if provided, else downloaded."""
+    if par["model_dir"] is None:
+        return hf_hub_download(repo_id="ctheodoris/Geneformer", subfolder=subfolder, filename=filename)
+    path = os.path.join(par["model_dir"], subfolder, filename)
+    if not os.path.isfile(path):
+        raise FileNotFoundError(f"--model_dir '{par['model_dir']}' has no '{subfolder}/{filename}'")
+    return path
+
+
 print(">>> Getting model dictionary files...", flush=True)
 print(f"Dictionaries subfolder: '{dictionaries_subfolder}'")
 
 dictionary_files = {
-    "ensembl_mapping": hf_hub_download(
-        repo_id="ctheodoris/Geneformer",
-        subfolder=dictionaries_subfolder,
-        filename=f"ensembl_mapping_dict_gc{model_dataset_suffix}.pkl",
-    ),
-    "gene_median": hf_hub_download(
-        repo_id="ctheodoris/Geneformer",
-        subfolder=dictionaries_subfolder,
-        filename=f"gene_median_dictionary_gc{model_dataset_suffix}.pkl",
-    ),
-    "gene_name_id": hf_hub_download(
-        repo_id="ctheodoris/Geneformer",
-        subfolder=dictionaries_subfolder,
-        filename=f"gene_name_id_dict_gc{model_dataset_suffix}.pkl",
-    ),
-    "token": hf_hub_download(
-        repo_id="ctheodoris/Geneformer",
-        subfolder=dictionaries_subfolder,
-        filename=f"token_dictionary_gc{model_dataset_suffix}.pkl",
-    ),
+    "ensembl_mapping": model_file(dictionaries_subfolder, f"ensembl_mapping_dict_gc{model_dataset_suffix}.pkl"),
+    "gene_median": model_file(dictionaries_subfolder, f"gene_median_dictionary_gc{model_dataset_suffix}.pkl"),
+    "gene_name_id": model_file(dictionaries_subfolder, f"gene_name_id_dict_gc{model_dataset_suffix}.pkl"),
+    "token": model_file(dictionaries_subfolder, f"token_dictionary_gc{model_dataset_suffix}.pkl"),
 }
 
 print(">>> Creating working directory...", flush=True)
@@ -1322,16 +1344,8 @@ print(f"Working directory: '{work_dir.name}'", flush=True)
 
 print(f">>> Getting model files for model '{par['model']}'...", flush=True)
 model_files = {
-    "model": hf_hub_download(
-        repo_id="ctheodoris/Geneformer",
-        subfolder=par["model"],
-        filename="model.safetensors",
-    ),
-    "config": hf_hub_download(
-        repo_id="ctheodoris/Geneformer",
-        subfolder=par["model"],
-        filename="config.json",
-    ),
+    "model": model_file(par["model"], "model.safetensors"),
+    "config": model_file(par["model"], "config.json"),
 }
 model_dir = os.path.dirname(model_files["model"])
 
@@ -1507,6 +1521,9 @@ if [[ "$VIASH_ENGINE_TYPE" == "docker" ]]; then
   fi
   if [ ! -z "$VIASH_PAR_OUTPUT" ]; then
     VIASH_PAR_OUTPUT=$(ViashDockerStripAutomount "$VIASH_PAR_OUTPUT")
+  fi
+  if [ ! -z "$VIASH_PAR_MODEL_DIR" ]; then
+    VIASH_PAR_MODEL_DIR=$(ViashDockerStripAutomount "$VIASH_PAR_MODEL_DIR")
   fi
   if [ ! -z "$VIASH_META_RESOURCES_DIR" ]; then
     VIASH_META_RESOURCES_DIR=$(ViashDockerStripAutomount "$VIASH_META_RESOURCES_DIR")

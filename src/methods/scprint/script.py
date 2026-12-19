@@ -20,6 +20,7 @@ par = {
     "output": "output.anndata.zarr",
     "model_name": "medium-v1.5",
     "model": None,
+    "model_dir": None,
     "infer_matches": "direct",
 }
 meta = {"name": "scprint"}
@@ -103,6 +104,9 @@ input_test = preprocessor(input_test)
 
 # loading model
 model_checkpoint_file = par["model"]
+if model_checkpoint_file is None and par["model_dir"] is not None:
+    model_checkpoint_file = os.path.join(par["model_dir"], f"{par['model_name']}.ckpt")
+    print(f"\n>>> Using the '{par['model_name']}' model in '{par['model_dir']}'", flush=True)
 if model_checkpoint_file is None:
     print(f"\n>>> Downloading '{par['model_name']}' model...", flush=True)
     model_checkpoint_file = hf_hub_download(

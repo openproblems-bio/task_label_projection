@@ -3322,6 +3322,17 @@ meta = [
           "multiple_sep" : ";"
         },
         {
+          "type" : "file",
+          "name" : "--model_dir",
+          "description" : "A folder with the checkpoints of jkobject/scPRINT on Hugging Face, `<model_name>.ckpt`, as stored in\nLaminDB by `scripts/create_resources/upload_models.py`. Not used if --model is provided. If neither is\nprovided, the checkpoint of --model_name is downloaded from Hugging Face.\n",
+          "must_exist" : true,
+          "create_parent" : true,
+          "required" : false,
+          "direction" : "input",
+          "multiple" : false,
+          "multiple_sep" : ";"
+        },
+        {
           "type" : "integer",
           "name" : "--batch_size",
           "description" : "The size of the batches to be used in the DataLoader.",
@@ -3563,9 +3574,9 @@ meta = [
     "engine" : "docker",
     "output" : "target/nextflow/methods/scprint",
     "viash_version" : "0.9.7",
-    "git_commit" : "f950236413ca18aa68375c587a8775b7e8913d0a",
+    "git_commit" : "7aa0ac7ef862570e46d92035e12678ab4b0fe06e",
     "git_remote" : "https://github.com/openproblems-bio/task_label_projection",
-    "git_tag" : "v2.1.0-rc1-12-gf950236"
+    "git_tag" : "v2.1.0-rc1-13-g7aa0ac7"
   },
   "package_config" : {
     "name" : "task_label_projection",
@@ -3722,6 +3733,7 @@ par = {
   'output': $( if [ ! -z ${VIASH_PAR_OUTPUT+x} ]; then echo "r'${VIASH_PAR_OUTPUT//\\'/\\'\\"\\'\\"r\\'}'"; else echo None; fi ),
   'model_name': $( if [ ! -z ${VIASH_PAR_MODEL_NAME+x} ]; then echo "r'${VIASH_PAR_MODEL_NAME//\\'/\\'\\"\\'\\"r\\'}'"; else echo None; fi ),
   'model': $( if [ ! -z ${VIASH_PAR_MODEL+x} ]; then echo "r'${VIASH_PAR_MODEL//\\'/\\'\\"\\'\\"r\\'}'"; else echo None; fi ),
+  'model_dir': $( if [ ! -z ${VIASH_PAR_MODEL_DIR+x} ]; then echo "r'${VIASH_PAR_MODEL_DIR//\\'/\\'\\"\\'\\"r\\'}'"; else echo None; fi ),
   'batch_size': $( if [ ! -z ${VIASH_PAR_BATCH_SIZE+x} ]; then echo "int(r'${VIASH_PAR_BATCH_SIZE//\\'/\\'\\"\\'\\"r\\'}')"; else echo None; fi ),
   'max_len': $( if [ ! -z ${VIASH_PAR_MAX_LEN+x} ]; then echo "int(r'${VIASH_PAR_MAX_LEN//\\'/\\'\\"\\'\\"r\\'}')"; else echo None; fi ),
   'chunk_size': $( if [ ! -z ${VIASH_PAR_CHUNK_SIZE+x} ]; then echo "int(r'${VIASH_PAR_CHUNK_SIZE//\\'/\\'\\"\\'\\"r\\'}')"; else echo None; fi ),
@@ -3831,6 +3843,9 @@ input_test = preprocessor(input_test)
 
 # loading model
 model_checkpoint_file = par["model"]
+if model_checkpoint_file is None and par["model_dir"] is not None:
+    model_checkpoint_file = os.path.join(par["model_dir"], f"{par['model_name']}.ckpt")
+    print(f"\\\\n>>> Using the '{par['model_name']}' model in '{par['model_dir']}'", flush=True)
 if model_checkpoint_file is None:
     print(f"\\\\n>>> Downloading '{par['model_name']}' model...", flush=True)
     model_checkpoint_file = hf_hub_download(

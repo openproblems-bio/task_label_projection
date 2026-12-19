@@ -451,9 +451,9 @@ ENV OPENBLAS_NUM_THREADS=4
 ENV MKL_NUM_THREADS=4
 ENV NUMBA_NUM_THREADS=4
 LABEL org.opencontainers.image.description="Companion container for running component data_processors process_dataset"
-LABEL org.opencontainers.image.created="2026-12-18T19:23:55Z"
+LABEL org.opencontainers.image.created="2026-12-19T19:14:33Z"
 LABEL org.opencontainers.image.source="https://github.com/openproblems-bio/task_label_projection"
-LABEL org.opencontainers.image.revision="f950236413ca18aa68375c587a8775b7e8913d0a"
+LABEL org.opencontainers.image.revision="7aa0ac7ef862570e46d92035e12678ab4b0fe06e"
 LABEL org.opencontainers.image.version="build_main"
 
 VIASHDOCKER

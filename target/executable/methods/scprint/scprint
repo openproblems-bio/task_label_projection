@@ -463,9 +463,9 @@ ENV OPENBLAS_NUM_THREADS=4
 ENV MKL_NUM_THREADS=4
 ENV NUMBA_NUM_THREADS=4
 LABEL org.opencontainers.image.description="Companion container for running component methods scprint"
-LABEL org.opencontainers.image.created="2026-12-18T19:23:56Z"
+LABEL org.opencontainers.image.created="2026-12-19T19:14:34Z"
 LABEL org.opencontainers.image.source="https://github.com/cantinilab/scPRINT"
-LABEL org.opencontainers.image.revision="f950236413ca18aa68375c587a8775b7e8913d0a"
+LABEL org.opencontainers.image.revision="7aa0ac7ef862570e46d92035e12678ab4b0fe06e"
 LABEL org.opencontainers.image.version="build_main"
 
 VIASHDOCKER
@@ -631,6 +631,15 @@ function ViashHelp {
   echo "        type: file, file must exist"
   echo "        Path to the scPRINT model."
   echo ""
+  echo "    --model_dir"
+  echo "        type: file, file must exist"
+  echo "        A folder with the checkpoints of jkobject/scPRINT on Hugging Face,"
+  echo "        \`<model_name>.ckpt\`, as stored in"
+  echo "        LaminDB by \`scripts/create_resources/upload_models.py\`. Not used if"
+  echo "        --model is provided. If neither is"
+  echo "        provided, the checkpoint of --model_name is downloaded from Hugging"
+  echo "        Face."
+  echo ""
   echo "    --batch_size"
   echo "        type: integer"
   echo "        default: 32"
@@ -759,6 +768,17 @@ while [[ $# -gt 0 ]]; do
         --model=*)
             [ -n "$VIASH_PAR_MODEL" ] && ViashError Bad arguments for option \'--model=*\': \'$VIASH_PAR_MODEL\' \& \'$2\' - you should provide exactly one argument for this option. && exit 1
             VIASH_PAR_MODEL=$(ViashRemoveFlags "$1")
+            shift 1
+            ;;
+        --model_dir)
+            [ -n "$VIASH_PAR_MODEL_DIR" ] && ViashError Bad arguments for option \'--model_dir\': \'$VIASH_PAR_MODEL_DIR\' \& \'$2\' - you should provide exactly one argument for this option. && exit 1
+            VIASH_PAR_MODEL_DIR="$2"
+            [ $# -lt 2 ] && ViashError Not enough arguments passed to --model_dir. Use "--help" to get more information on the parameters. && exit 1
+            shift 2
+            ;;
+        --model_dir=*)
+            [ -n "$VIASH_PAR_MODEL_DIR" ] && ViashError Bad arguments for option \'--model_dir=*\': \'$VIASH_PAR_MODEL_DIR\' \& \'$2\' - you should provide exactly one argument for this option. && exit 1
+            VIASH_PAR_MODEL_DIR=$(ViashRemoveFlags "$1")
             shift 1
             ;;
         --batch_size)
@@ -1042,6 +1062,10 @@ if [ ! -z "$VIASH_PAR_MODEL" ] && [ ! -e "$VIASH_PAR_MODEL" ]; then
   ViashError "Input file '$VIASH_PAR_MODEL' does not exist."
   exit 1
 fi
+if [ ! -z "$VIASH_PAR_MODEL_DIR" ] && [ ! -e "$VIASH_PAR_MODEL_DIR" ]; then
+  ViashError "Input file '$VIASH_PAR_MODEL_DIR' does not exist."
+  exit 1
+fi
 
 # check whether parameters values are of the right type
 if [[ -n "$VIASH_PAR_BATCH_SIZE" ]]; then
@@ -1185,6 +1209,10 @@ if [ ! -z "$VIASH_PAR_MODEL" ]; then
   VIASH_DIRECTORY_MOUNTS+=( "$(ViashDockerAutodetectMountArg "$VIASH_PAR_MODEL")" )
   VIASH_PAR_MODEL=$(ViashDockerAutodetectMount "$VIASH_PAR_MODEL")
 fi
+if [ ! -z "$VIASH_PAR_MODEL_DIR" ]; then
+  VIASH_DIRECTORY_MOUNTS+=( "$(ViashDockerAutodetectMountArg "$VIASH_PAR_MODEL_DIR")" )
+  VIASH_PAR_MODEL_DIR=$(ViashDockerAutodetectMount "$VIASH_PAR_MODEL_DIR")
+fi
 if [ ! -z "$VIASH_META_RESOURCES_DIR" ]; then
   VIASH_DIRECTORY_MOUNTS+=( "$(ViashDockerAutodetectMountArg "$VIASH_META_RESOURCES_DIR")" )
   VIASH_META_RESOURCES_DIR=$(ViashDockerAutodetectMount "$VIASH_META_RESOURCES_DIR")
@@ -1275,6 +1303,7 @@ par = {
   'output': $( if [ ! -z ${VIASH_PAR_OUTPUT+x} ]; then echo "r'${VIASH_PAR_OUTPUT//\'/\'\"\'\"r\'}'"; else echo None; fi ),
   'model_name': $( if [ ! -z ${VIASH_PAR_MODEL_NAME+x} ]; then echo "r'${VIASH_PAR_MODEL_NAME//\'/\'\"\'\"r\'}'"; else echo None; fi ),
   'model': $( if [ ! -z ${VIASH_PAR_MODEL+x} ]; then echo "r'${VIASH_PAR_MODEL//\'/\'\"\'\"r\'}'"; else echo None; fi ),
+  'model_dir': $( if [ ! -z ${VIASH_PAR_MODEL_DIR+x} ]; then echo "r'${VIASH_PAR_MODEL_DIR//\'/\'\"\'\"r\'}'"; else echo None; fi ),
   'batch_size': $( if [ ! -z ${VIASH_PAR_BATCH_SIZE+x} ]; then echo "int(r'${VIASH_PAR_BATCH_SIZE//\'/\'\"\'\"r\'}')"; else echo None; fi ),
   'max_len': $( if [ ! -z ${VIASH_PAR_MAX_LEN+x} ]; then echo "int(r'${VIASH_PAR_MAX_LEN//\'/\'\"\'\"r\'}')"; else echo None; fi ),
   'chunk_size': $( if [ ! -z ${VIASH_PAR_CHUNK_SIZE+x} ]; then echo "int(r'${VIASH_PAR_CHUNK_SIZE//\'/\'\"\'\"r\'}')"; else echo None; fi ),
@@ -1384,6 +1413,9 @@ input_test = preprocessor(input_test)
 
 # loading model
 model_checkpoint_file = par["model"]
+if model_checkpoint_file is None and par["model_dir"] is not None:
+    model_checkpoint_file = os.path.join(par["model_dir"], f"{par['model_name']}.ckpt")
+    print(f"\\n>>> Using the '{par['model_name']}' model in '{par['model_dir']}'", flush=True)
 if model_checkpoint_file is None:
     print(f"\\n>>> Downloading '{par['model_name']}' model...", flush=True)
     model_checkpoint_file = hf_hub_download(
@@ -1592,6 +1624,9 @@ if [[ "$VIASH_ENGINE_TYPE" == "docker" ]]; then
   fi
   if [ ! -z "$VIASH_PAR_MODEL" ]; then
     VIASH_PAR_MODEL=$(ViashDockerStripAutomount "$VIASH_PAR_MODEL")
+  fi
+  if [ ! -z "$VIASH_PAR_MODEL_DIR" ]; then
+    VIASH_PAR_MODEL_DIR=$(ViashDockerStripAutomount "$VIASH_PAR_MODEL_DIR")
   fi
   if [ ! -z "$VIASH_META_RESOURCES_DIR" ]; then
     VIASH_META_RESOURCES_DIR=$(ViashDockerStripAutomount "$VIASH_META_RESOURCES_DIR")

@@ -12,7 +12,13 @@ methods = [
   majority_vote,
   random_labels,
   true_labels,
-  geneformer,
+
+  // the models of geneformer and scprint, which they would download from Hugging Face, stored in
+  // LaminDB by scripts/create_resources/upload_models.py. A string, not file(): only nf-lamin knows
+  // lamin://, and it is only loaded in runs that publish to LaminDB
+  geneformer.run(
+    args: [model_dir: "lamin://openproblems-bio/openproblems-staging/artifact/sRGBxLOViIX7djz80000"]
+  ),
   knn,
   logistic_regression,
   mlp,
@@ -34,7 +40,9 @@ methods = [
   scimilarity_knn.run(
     args: [model: file("s3://openproblems-work/cache/scimilarity-model_v1.1.tar.gz")]
   ),
-  scprint,
+  scprint.run(
+    args: [model_dir: "lamin://openproblems-bio/openproblems-staging/artifact/thcabMwIQsFhLPao0000"]
+  ),
   seurat_transferdata,
   singler,
   uce.run(

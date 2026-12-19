@@ -3727,9 +3727,9 @@ meta = [
     "engine" : "native",
     "output" : "target/nextflow/workflows/run_benchmark",
     "viash_version" : "0.9.7",
-    "git_commit" : "f950236413ca18aa68375c587a8775b7e8913d0a",
+    "git_commit" : "7aa0ac7ef862570e46d92035e12678ab4b0fe06e",
     "git_remote" : "https://github.com/openproblems-bio/task_label_projection",
-    "git_tag" : "v2.1.0-rc1-12-gf950236"
+    "git_tag" : "v2.1.0-rc1-13-g7aa0ac7"
   },
   "package_config" : {
     "name" : "task_label_projection",
@@ -3898,7 +3898,13 @@ methods = [
   majority_vote,
   random_labels,
   true_labels,
-  geneformer,
+
+  // the models of geneformer and scprint, which they would download from Hugging Face, stored in
+  // LaminDB by scripts/create_resources/upload_models.py. A string, not file(): only nf-lamin knows
+  // lamin://, and it is only loaded in runs that publish to LaminDB
+  geneformer.run(
+    args: [model_dir: "lamin://openproblems-bio/openproblems-staging/artifact/sRGBxLOViIX7djz80000"]
+  ),
   knn,
   logistic_regression,
   mlp,
@@ -3920,7 +3926,9 @@ methods = [
   scimilarity_knn.run(
     args: [model: file("s3://openproblems-work/cache/scimilarity-model_v1.1.tar.gz")]
   ),
-  scprint,
+  scprint.run(
+    args: [model_dir: "lamin://openproblems-bio/openproblems-staging/artifact/thcabMwIQsFhLPao0000"]
+  ),
   seurat_transferdata,
   singler,
   uce.run(
