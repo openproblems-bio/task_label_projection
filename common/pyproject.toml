@@ -1,0 +1,21 @@
+# The Python helpers of the task repositories, as a package: a uv script in a task repository
+# depends on it by path (see helper_functions/lamin_helpers.py), so that the versions of its
+# dependencies are set here, once for all tasks.
+
+[project]
+name = "openproblems-common"
+version = "0"
+requires-python = ">=3.12,<3.15"
+dependencies = ["lamindb==2.12.2", "pyyaml"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+# hatchling, because it leaves nothing behind in the submodule when it installs the package
+[tool.hatch.build]
+dev-mode-dirs = ["helper_functions"]
+
+[tool.hatch.build.targets.wheel]
+include = ["helper_functions/lamin_helpers.py"]
+sources = ["helper_functions"]
