@@ -17,7 +17,7 @@ methods = [
   // LaminDB by scripts/create_resources/upload_models.py. A string, not file(): only nf-lamin knows
   // lamin://, and it is only loaded in runs that publish to LaminDB
   geneformer.run(
-    args: [model_dir: "lamin://openproblems-bio/openproblems-staging/artifact/sRGBxLOViIX7djz80000"]
+    args: [model_dir: "lamin://openproblems-bio/openproblems/artifact/rOJvSaP5AIVLrz2a0000"]
   ),
   knn,
   logistic_regression,
@@ -41,7 +41,7 @@ methods = [
     args: [model: file("s3://openproblems-work/cache/scimilarity-model_v1.1.tar.gz")]
   ),
   scprint.run(
-    args: [model_dir: "lamin://openproblems-bio/openproblems-staging/artifact/thcabMwIQsFhLPao0000"]
+    args: [model_dir: "lamin://openproblems-bio/openproblems/artifact/58ds16qVaqKOMH8l0000"]
   ),
   seurat_transferdata,
   singler,
