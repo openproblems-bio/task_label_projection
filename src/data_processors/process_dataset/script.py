@@ -39,11 +39,20 @@ config = openproblems.project.read_viash_config(meta["config"])
 print(">> Selecting test batch(es)", flush=True)
 assert par["obs_batch"] in adata.obs.columns, f"Batch column {par['obs_batch']} not found in data"
 batch_info = adata.obs[par["obs_batch"]]
-batch_categories = list(batch_info.dtype.categories)
+num_missing = int(batch_info.isna().sum())
+if num_missing:
+    raise ValueError(f"Batch column '{par['obs_batch']}' contains {num_missing} missing values")
+# Keep categorical order, but do not sample levels with no cells. Plain string
+# columns acquire pandas' lexicographically sorted category order.
+batch_categories = list(batch_info.astype("category").cat.remove_unused_categories().cat.categories)
 print("Batches found: ", batch_categories)
 
 num_test_batches = par["num_test_batches"]
-assert num_test_batches <= len(batch_categories), "Number of test batches is larger than the number of batches in the data"
+if not 1 <= num_test_batches < len(batch_categories):
+    raise ValueError(
+        f"num_test_batches must be at least 1 and smaller than the number of observed batches "
+        f"({len(batch_categories)}); got {num_test_batches}"
+    )
 
 test_batches = random.sample(batch_categories, num_test_batches)
 is_test = [ x in test_batches for x in batch_info ]
