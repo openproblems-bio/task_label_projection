@@ -22,6 +22,8 @@ Follows version 2.0.1 of the [task template](https://github.com/openproblems-bio
 
 * Update `common` to the commit of task_template 2.0.0, `openproblems` to v2.2.0 instead of `build/main`, and the GitHub Actions to v7 (PR #52).
 
+* `geneformer`: install the package and download the model files from the same commit of `ctheodoris/Geneformer` (`1f7fbae4`), the one whose model files are stored in LaminDB, instead of from its main branch. The settings of each model are in a table, as in openproblems-bio/task_batch_integration#131.
+
 * `src/api`: describe the `dataset_*` fields of the common datasets, the training and test data and the solution as the common datasets of `openproblems-bio/datasets` v0.2.1 do: `dataset_url` is required, `dataset_reference` is a list of DOIs or BibTeX entries and `dataset_organism` is the name of the organism, such as `Homo sapiens` (task_template 2.0.1, PR #56).
 
 ## BUG FIXES
@@ -35,6 +37,8 @@ Follows version 2.0.1 of the [task template](https://github.com/openproblems-bio
 * `scgpt_finetuned`: subset the test genes with their own vocabulary mask instead of that of the already subset training data, which failed as soon as a gene was not in scGPT's vocabulary (PR #54).
 
 * `uce`: set the gene symbols as `var_names` without an index name. The common datasets in LaminDB store `feature_name` as categorical, and anndata refuses to write an index whose name is also a column with other values (PR #54).
+
+* `geneformer`: carry the position of each test cell through tokenization, as in openproblems-bio/task_batch_integration#130, and stop before fine-tuning if the tokenizer left out a test cell because none of its genes are in Geneformer's vocabulary. Before, such a cell made the tokenizer fail with `'NoneType' object has no attribute 'items'`, as it only handles left-out cells when a cell attribute is passed.
 
 * `scgpt_zeroshot`: drop the `anndata<0.12` and `zarr<3` pins, which cannot read zarr v3, and build the embedding AnnData itself instead of with `embed_data(return_new_adata=True)` (PR #54).
 
