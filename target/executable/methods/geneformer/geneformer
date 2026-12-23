@@ -453,16 +453,16 @@ RUN pip uninstall -y apex || true
 RUN pip install --upgrade pip && \
   pip install --upgrade --no-cache-dir "pyarrow<15.0.0a0,>=14.0.1" "huggingface_hub" "transformers==4.46" "pandas<3"
 
-RUN GIT_LFS_SKIP_SMUDGE=1 git clone --depth=1 https://huggingface.co/ctheodoris/Geneformer /tmp/Geneformer && pip install /tmp/Geneformer && rm -rf /tmp/Geneformer
+RUN GIT_LFS_SKIP_SMUDGE=1 git clone https://huggingface.co/ctheodoris/Geneformer /tmp/Geneformer && git -C /tmp/Geneformer checkout 1f7fbae4e469a5f4f1af8c111a529cfe1b3829f5 && pip install /tmp/Geneformer && rm -rf /tmp/Geneformer
 ENV ANNDATA_AUTO_SHARD_ZARR_V3=1
 ENV OMP_NUM_THREADS=4
 ENV OPENBLAS_NUM_THREADS=4
 ENV MKL_NUM_THREADS=4
 ENV NUMBA_NUM_THREADS=4
 LABEL org.opencontainers.image.description="Companion container for running component methods geneformer"
-LABEL org.opencontainers.image.created="2026-12-23T13:27:31Z"
+LABEL org.opencontainers.image.created="2026-12-23T13:34:54Z"
 LABEL org.opencontainers.image.source="https://huggingface.co/ctheodoris/Geneformer"
-LABEL org.opencontainers.image.revision="599953d863e9920be2699e8e857b20c36f1e77c1"
+LABEL org.opencontainers.image.revision="2b5478f5ca0bf7b2fba40ecc783aaa3a619e1dcc"
 LABEL org.opencontainers.image.version="build_main"
 
 VIASHDOCKER
@@ -1271,43 +1271,29 @@ if not is_ensembl:
         f"Geneformer requires input_train.var_names to contain ENSEMBL gene ids"
     )
 
+# the commit of ctheodoris/Geneformer that the package in the image is installed from, and whose
+# model files scripts/create_resources/upload_models.py stores in LaminDB
+GENEFORMER_REVISION = "1f7fbae4e469a5f4f1af8c111a529cfe1b3829f5"
+
+# the length of the input the model was trained on, whether it was trained with CLS and EOS
+# tokens, and the folder and suffix of its gene dictionaries (the V2 models share the gc104M ones)
+MODELS = {
+    "Geneformer-V1-10M": {"input_size": 2048, "special_token": False, "dictionaries": ("geneformer/gene_dictionaries_30m", "gc30M")},
+    "Geneformer-V2-104M": {"input_size": 4096, "special_token": True, "dictionaries": ("geneformer", "gc104M")},
+    "Geneformer-V2-316M": {"input_size": 4096, "special_token": True, "dictionaries": ("geneformer", "gc104M")},
+}
+
 print(f">>> Getting settings for model '{par['model']}'...", flush=True)
-
-# Parse model details based on new V2 naming scheme
-if par["model"] == "Geneformer-V1-10M":
-    model_details = {
-        "dataset": "30M",
-        "input_size": 2048,
-        "version": "V1"
-    }
-    dictionaries_subfolder = "geneformer/gene_dictionaries_30m"
-    model_dataset_suffix = "30M"
-elif par["model"] == "Geneformer-V2-104M":
-    model_details = {
-        "dataset": "104M", 
-        "input_size": 4096,
-        "version": "V2"
-    }
-    dictionaries_subfolder = "geneformer"
-    model_dataset_suffix = "104M"
-elif par["model"] == "Geneformer-V2-316M":
-    # Note: V2 models use 104M dictionaries even for 316M model
-    model_details = {
-        "dataset": "104M",
-        "input_size": 4096,
-        "version": "V2"
-    }
-    dictionaries_subfolder = "geneformer" 
-    model_dataset_suffix = "104M"
-else:
-    raise ValueError(f"Invalid model: {par['model']}")
-
+model_details = MODELS[par["model"]]
 print(model_details, flush=True)
+
 
 def model_file(subfolder, filename):
     """A file of ctheodoris/Geneformer on Hugging Face: from --model_dir if provided, else downloaded."""
     if par["model_dir"] is None:
-        return hf_hub_download(repo_id="ctheodoris/Geneformer", subfolder=subfolder, filename=filename)
+        return hf_hub_download(
+            repo_id="ctheodoris/Geneformer", subfolder=subfolder, filename=filename, revision=GENEFORMER_REVISION
+        )
     path = os.path.join(par["model_dir"], subfolder, filename)
     if not os.path.isfile(path):
         raise FileNotFoundError(f"--model_dir '{par['model_dir']}' has no '{subfolder}/{filename}'")
@@ -1315,13 +1301,15 @@ def model_file(subfolder, filename):
 
 
 print(">>> Getting model dictionary files...", flush=True)
-print(f"Dictionaries subfolder: '{dictionaries_subfolder}'")
-
+dictionaries_subfolder, dictionaries_suffix = model_details["dictionaries"]
 dictionary_files = {
-    "ensembl_mapping": model_file(dictionaries_subfolder, f"ensembl_mapping_dict_gc{model_dataset_suffix}.pkl"),
-    "gene_median": model_file(dictionaries_subfolder, f"gene_median_dictionary_gc{model_dataset_suffix}.pkl"),
-    "gene_name_id": model_file(dictionaries_subfolder, f"gene_name_id_dict_gc{model_dataset_suffix}.pkl"),
-    "token": model_file(dictionaries_subfolder, f"token_dictionary_gc{model_dataset_suffix}.pkl"),
+    key: model_file(dictionaries_subfolder, f"{prefix}_{dictionaries_suffix}.pkl")
+    for key, prefix in {
+        "ensembl_mapping": "ensembl_mapping_dict",
+        "gene_median": "gene_median_dictionary",
+        "gene_name_id": "gene_name_id_dict",
+        "token": "token_dictionary",
+    }.items()
 }
 
 print(">>> Creating working directory...", flush=True)
@@ -1360,6 +1348,9 @@ input_train.write_h5ad(os.path.join(input_train_dir, "input_train.h5ad"))
 input_test.X = input_test.layers["counts"]
 input_test.var["ensembl_id"] = input_test.var["feature_id"]
 input_test.obs["n_counts"] = input_test.layers["counts"].sum(axis=1)
+# the tokenizer leaves out cells without any gene in its vocabulary, so carry the position of each
+# cell through it to put the predictions back in place
+input_test.obs["cell_idx"] = np.arange(input_test.n_obs)
 input_test.write_h5ad(os.path.join(input_test_dir, "input_test.h5ad"))
 
 def tryParallelFunction(fun, label):
@@ -1375,15 +1366,14 @@ def tryParallelFunction(fun, label):
             raise e
 
 print(">>> Tokenizing train data...", flush=True)
-special_token = model_details["version"] == "V2"
-print(f"Input size: {model_details['input_size']}, Special token: {special_token}")
+print(f"Input size: {model_details['input_size']}, Special token: {model_details['special_token']}")
 
 def tokenize_train(nproc):
     tokenizer = TranscriptomeTokenizer(
         custom_attr_name_dict={"celltype": "celltype"},
         nproc=nproc,
         model_input_size=model_details["input_size"],
-        special_token=special_token,
+        special_token=model_details["special_token"],
         gene_median_file=dictionary_files["gene_median"],
         token_dictionary_file=dictionary_files["token"],
         gene_mapping_file=dictionary_files["ensembl_mapping"],
@@ -1397,13 +1387,12 @@ def tokenize_train(nproc):
 tokenizer = tryParallelFunction(tokenize_train, "Tokenizing train data")
 
 print(">>> Tokenizing test data...", flush=True)
-special_token = model_details["version"] == "V2"
-print(f"Input size: {model_details['input_size']}, Special token: {special_token}")
 
 def tokenize_test(nproc):
     tokenizer = TranscriptomeTokenizer(
+        custom_attr_name_dict={"cell_idx": "cell_idx"},
         model_input_size=model_details["input_size"],
-        special_token=special_token,
+        special_token=model_details["special_token"],
         gene_median_file=dictionary_files["gene_median"],
         token_dictionary_file=dictionary_files["token"],
         gene_mapping_file=dictionary_files["ensembl_mapping"],
@@ -1416,6 +1405,16 @@ def tokenize_test(nproc):
 
 
 tokenizer = tryParallelFunction(tokenize_test, "Tokenizing test data")
+
+# check before fine-tuning that every test cell can get a prediction
+test_data = datasets.load_from_disk(tokenized_test_dir + "/tokenized.dataset")
+cell_idx = np.array(test_data["cell_idx"])
+missing = np.setdiff1d(np.arange(input_test.n_obs), cell_idx)
+if missing.size > 0:
+    raise ValueError(
+        f"{missing.size} of the {input_test.n_obs} test cells have no gene in Geneformer's vocabulary, "
+        f"so it cannot predict their label, e.g. {', '.join(input_test.obs_names[missing[:5]])}"
+    )
 print(">>> Fine-tuning pre-trained geneformer model...", flush=True)
 
 def train_classifier(nproc):
@@ -1475,7 +1474,6 @@ with open(dictionary_files["token"], "rb") as f:
 # Load fine-tuned model
 model = BertForSequenceClassification.from_pretrained(classifier_fine_tuned_dir)
 
-test_data = datasets.load_from_disk(tokenized_test_dir + "/tokenized.dataset")
 test_data = test_data.add_column("label", [0] * len(test_data))
 
 # Get predictions
@@ -1491,7 +1489,9 @@ predicted_logits = [
     predictions.predictions[i][predicted_label_ids[i]]
     for i in range(len(predicted_label_ids))
 ]
-input_test.obs["label_pred"] = [id_class_dict[p] for p in predicted_label_ids]
+label_pred = np.empty(input_test.n_obs, dtype=object)
+label_pred[cell_idx] = [id_class_dict[p] for p in predicted_label_ids]
+input_test.obs["label_pred"] = label_pred
 
 print(">>> Write output AnnData to file", flush=True)
 output = ad.AnnData(

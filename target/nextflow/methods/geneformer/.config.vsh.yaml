@@ -338,8 +338,9 @@ engines:
     upgrade: true
   - type: "docker"
     run:
-    - "GIT_LFS_SKIP_SMUDGE=1 git clone --depth=1 https://huggingface.co/ctheodoris/Geneformer\
-      \ /tmp/Geneformer && pip install /tmp/Geneformer && rm -rf /tmp/Geneformer"
+    - "GIT_LFS_SKIP_SMUDGE=1 git clone https://huggingface.co/ctheodoris/Geneformer\
+      \ /tmp/Geneformer && git -C /tmp/Geneformer checkout 1f7fbae4e469a5f4f1af8c111a529cfe1b3829f5\
+      \ && pip install /tmp/Geneformer && rm -rf /tmp/Geneformer"
   - type: "docker"
     env:
     - "ANNDATA_AUTO_SHARD_ZARR_V3=1"
@@ -356,9 +357,9 @@ build_info:
   output: "target/nextflow/methods/geneformer"
   executable: "target/nextflow/methods/geneformer/main.nf"
   viash_version: "0.9.7"
-  git_commit: "599953d863e9920be2699e8e857b20c36f1e77c1"
+  git_commit: "2b5478f5ca0bf7b2fba40ecc783aaa3a619e1dcc"
   git_remote: "https://github.com/openproblems-bio/task_label_projection"
-  git_tag: "v2.1.0-rc1-15-g599953d"
+  git_tag: "v2.1.0-rc1-16-g2b5478f"
 package_config:
   name: "task_label_projection"
   version: "build_main"

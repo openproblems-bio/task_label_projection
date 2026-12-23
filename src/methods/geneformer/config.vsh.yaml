@@ -71,9 +71,11 @@ engines:
           - huggingface_hub
           - transformers==4.46
           - pandas<3
+      # the commit of GENEFORMER_REVISION in script.py, so the code matches the model files
       - type: docker
         run: >-
-          GIT_LFS_SKIP_SMUDGE=1 git clone --depth=1 https://huggingface.co/ctheodoris/Geneformer /tmp/Geneformer &&
+          GIT_LFS_SKIP_SMUDGE=1 git clone https://huggingface.co/ctheodoris/Geneformer /tmp/Geneformer &&
+          git -C /tmp/Geneformer checkout 1f7fbae4e469a5f4f1af8c111a529cfe1b3829f5 &&
           pip install /tmp/Geneformer &&
           rm -rf /tmp/Geneformer
 

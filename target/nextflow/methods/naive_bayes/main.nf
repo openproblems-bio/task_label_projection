@@ -3431,9 +3431,9 @@ meta = [
     "engine" : "docker",
     "output" : "target/nextflow/methods/naive_bayes",
     "viash_version" : "0.9.7",
-    "git_commit" : "599953d863e9920be2699e8e857b20c36f1e77c1",
+    "git_commit" : "2b5478f5ca0bf7b2fba40ecc783aaa3a619e1dcc",
     "git_remote" : "https://github.com/openproblems-bio/task_label_projection",
-    "git_tag" : "v2.1.0-rc1-15-g599953d"
+    "git_tag" : "v2.1.0-rc1-16-g2b5478f"
   },
   "package_config" : {
     "name" : "task_label_projection",
