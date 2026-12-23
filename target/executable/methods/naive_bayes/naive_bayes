@@ -454,9 +454,9 @@ ENV OPENBLAS_NUM_THREADS=4
 ENV MKL_NUM_THREADS=4
 ENV NUMBA_NUM_THREADS=4
 LABEL org.opencontainers.image.description="Companion container for running component methods naive_bayes"
-LABEL org.opencontainers.image.created="2026-12-19T19:14:32Z"
+LABEL org.opencontainers.image.created="2026-12-23T12:00:29Z"
 LABEL org.opencontainers.image.source="https://github.com/scikit-learn/scikit-learn"
-LABEL org.opencontainers.image.revision="7aa0ac7ef862570e46d92035e12678ab4b0fe06e"
+LABEL org.opencontainers.image.revision="9f394bc6a9b3cfc9b52dd128ebcd50c62442e334"
 LABEL org.opencontainers.image.version="build_main"
 
 VIASHDOCKER
