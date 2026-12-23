@@ -51,43 +51,29 @@ if not is_ensembl:
         f"Geneformer requires input_train.var_names to contain ENSEMBL gene ids"
     )
 
+# the commit of ctheodoris/Geneformer that the package in the image is installed from, and whose
+# model files scripts/create_resources/upload_models.py stores in LaminDB
+GENEFORMER_REVISION = "1f7fbae4e469a5f4f1af8c111a529cfe1b3829f5"
+
+# the length of the input the model was trained on, whether it was trained with CLS and EOS
+# tokens, and the folder and suffix of its gene dictionaries (the V2 models share the gc104M ones)
+MODELS = {
+    "Geneformer-V1-10M": {"input_size": 2048, "special_token": False, "dictionaries": ("geneformer/gene_dictionaries_30m", "gc30M")},
+    "Geneformer-V2-104M": {"input_size": 4096, "special_token": True, "dictionaries": ("geneformer", "gc104M")},
+    "Geneformer-V2-316M": {"input_size": 4096, "special_token": True, "dictionaries": ("geneformer", "gc104M")},
+}
+
 print(f">>> Getting settings for model '{par['model']}'...", flush=True)
-
-# Parse model details based on new V2 naming scheme
-if par["model"] == "Geneformer-V1-10M":
-    model_details = {
-        "dataset": "30M",
-        "input_size": 2048,
-        "version": "V1"
-    }
-    dictionaries_subfolder = "geneformer/gene_dictionaries_30m"
-    model_dataset_suffix = "30M"
-elif par["model"] == "Geneformer-V2-104M":
-    model_details = {
-        "dataset": "104M", 
-        "input_size": 4096,
-        "version": "V2"
-    }
-    dictionaries_subfolder = "geneformer"
-    model_dataset_suffix = "104M"
-elif par["model"] == "Geneformer-V2-316M":
-    # Note: V2 models use 104M dictionaries even for 316M model
-    model_details = {
-        "dataset": "104M",
-        "input_size": 4096,
-        "version": "V2"
-    }
-    dictionaries_subfolder = "geneformer" 
-    model_dataset_suffix = "104M"
-else:
-    raise ValueError(f"Invalid model: {par['model']}")
-
+model_details = MODELS[par["model"]]
 print(model_details, flush=True)
+
 
 def model_file(subfolder, filename):
     """A file of ctheodoris/Geneformer on Hugging Face: from --model_dir if provided, else downloaded."""
     if par["model_dir"] is None:
-        return hf_hub_download(repo_id="ctheodoris/Geneformer", subfolder=subfolder, filename=filename)
+        return hf_hub_download(
+            repo_id="ctheodoris/Geneformer", subfolder=subfolder, filename=filename, revision=GENEFORMER_REVISION
+        )
     path = os.path.join(par["model_dir"], subfolder, filename)
     if not os.path.isfile(path):
         raise FileNotFoundError(f"--model_dir '{par['model_dir']}' has no '{subfolder}/{filename}'")
@@ -95,13 +81,15 @@ def model_file(subfolder, filename):
 
 
 print(">>> Getting model dictionary files...", flush=True)
-print(f"Dictionaries subfolder: '{dictionaries_subfolder}'")
-
+dictionaries_subfolder, dictionaries_suffix = model_details["dictionaries"]
 dictionary_files = {
-    "ensembl_mapping": model_file(dictionaries_subfolder, f"ensembl_mapping_dict_gc{model_dataset_suffix}.pkl"),
-    "gene_median": model_file(dictionaries_subfolder, f"gene_median_dictionary_gc{model_dataset_suffix}.pkl"),
-    "gene_name_id": model_file(dictionaries_subfolder, f"gene_name_id_dict_gc{model_dataset_suffix}.pkl"),
-    "token": model_file(dictionaries_subfolder, f"token_dictionary_gc{model_dataset_suffix}.pkl"),
+    key: model_file(dictionaries_subfolder, f"{prefix}_{dictionaries_suffix}.pkl")
+    for key, prefix in {
+        "ensembl_mapping": "ensembl_mapping_dict",
+        "gene_median": "gene_median_dictionary",
+        "gene_name_id": "gene_name_id_dict",
+        "token": "token_dictionary",
+    }.items()
 }
 
 print(">>> Creating working directory...", flush=True)
@@ -155,15 +143,14 @@ def tryParallelFunction(fun, label):
             raise e
 
 print(">>> Tokenizing train data...", flush=True)
-special_token = model_details["version"] == "V2"
-print(f"Input size: {model_details['input_size']}, Special token: {special_token}")
+print(f"Input size: {model_details['input_size']}, Special token: {model_details['special_token']}")
 
 def tokenize_train(nproc):
     tokenizer = TranscriptomeTokenizer(
         custom_attr_name_dict={"celltype": "celltype"},
         nproc=nproc,
         model_input_size=model_details["input_size"],
-        special_token=special_token,
+        special_token=model_details["special_token"],
         gene_median_file=dictionary_files["gene_median"],
         token_dictionary_file=dictionary_files["token"],
         gene_mapping_file=dictionary_files["ensembl_mapping"],
@@ -177,13 +164,11 @@ def tokenize_train(nproc):
 tokenizer = tryParallelFunction(tokenize_train, "Tokenizing train data")
 
 print(">>> Tokenizing test data...", flush=True)
-special_token = model_details["version"] == "V2"
-print(f"Input size: {model_details['input_size']}, Special token: {special_token}")
 
 def tokenize_test(nproc):
     tokenizer = TranscriptomeTokenizer(
         model_input_size=model_details["input_size"],
-        special_token=special_token,
+        special_token=model_details["special_token"],
         gene_median_file=dictionary_files["gene_median"],
         token_dictionary_file=dictionary_files["token"],
         gene_mapping_file=dictionary_files["ensembl_mapping"],
