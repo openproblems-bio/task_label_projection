@@ -454,9 +454,9 @@ ENV OPENBLAS_NUM_THREADS=4
 ENV MKL_NUM_THREADS=4
 ENV NUMBA_NUM_THREADS=4
 LABEL org.opencontainers.image.description="Companion container for running component methods cellmapper_scvi"
-LABEL org.opencontainers.image.created="2026-12-23T15:09:49Z"
+LABEL org.opencontainers.image.created="2026-12-23T15:12:13Z"
 LABEL org.opencontainers.image.source="https://github.com/quadbio/cellmapper"
-LABEL org.opencontainers.image.revision="9bf612b77bb69b988a5cbd6adbdca897f5df8f9f"
+LABEL org.opencontainers.image.revision="21709e626e583ae16677a22962a41d866bdaa309"
 LABEL org.opencontainers.image.version="build_main"
 
 VIASHDOCKER

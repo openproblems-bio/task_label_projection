@@ -3612,9 +3612,9 @@ meta = [
     "engine" : "native",
     "output" : "target/nextflow/workflows/process_datasets",
     "viash_version" : "0.9.7",
-    "git_commit" : "9bf612b77bb69b988a5cbd6adbdca897f5df8f9f",
+    "git_commit" : "21709e626e583ae16677a22962a41d866bdaa309",
     "git_remote" : "https://github.com/openproblems-bio/task_label_projection",
-    "git_tag" : "v2.1.0-rc1-18-g9bf612b"
+    "git_tag" : "v2.1.0-rc1-19-g21709e6"
   },
   "package_config" : {
     "name" : "task_label_projection",

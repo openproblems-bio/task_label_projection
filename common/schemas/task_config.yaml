@@ -60,6 +60,11 @@ properties:
           \ task repository to move from one version to the next."
         type: "string"
         pattern: "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+      lamin_space:
+        description: "The name of the space in LaminDB the task keeps its data in: the test\
+          \ resources it makes, its datasets and its benchmark runs. Without it, they go to\
+          \ the space `all`."
+        type: "string"
       test_resources:
         description: "A list of test resources that are required to run the tests."
         type: "array"

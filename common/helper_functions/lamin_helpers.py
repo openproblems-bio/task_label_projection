@@ -14,7 +14,9 @@ dependencies by depending on the `common` submodule:
 
 The task is read from `_viash.yaml`, the instance from the `.lamin` directory in the root
 of the repository, unless another one is chosen with `connect()` or `--instance`. That default
-is the staging instance, to prototype on; the production instance only takes releases.
+is the staging instance, to prototype on; the production instance only takes releases. A task
+that has a space in LaminDB names it in `info.lamin_space` of `_viash.yaml`: everything that is
+made here then goes to that space, instead of to the space `all`.
 
 The scripts of a task declare what is specific to it and call `process_datasets()`,
 `collect_datasets()`, `run_benchmark()` or the test resource helpers at the end of this module.
@@ -45,6 +47,8 @@ PROJECT_CONFIG = yaml.safe_load((REPO_ROOT / "_viash.yaml").read_text())
 TASK = PROJECT_CONFIG["name"]
 PROJECT = f"{PROJECT_CONFIG['organization']}/{TASK}"
 REPO_URL = PROJECT_CONFIG["links"]["repository"]
+# the name of the space of the task in LaminDB, if it has one
+SPACE = (PROJECT_CONFIG.get("info") or {}).get("lamin_space")
 DEFAULT_INSTANCE = (REPO_ROOT / ".lamin" / "current_instance").read_text().strip()
 INSTANCE = DEFAULT_INSTANCE
 # the public OpenProblems instance other repositories pin artifacts from; launching on it
@@ -86,16 +90,29 @@ def check_instance():
     raise RuntimeError(f"Connected to '{instance}' instead of '{INSTANCE}'")
 
 
+def get_space():
+  """The space of the task in the instance, or None if the task has none.
+
+  Looked up by name in the instance connected to. A space the instance does not have is an
+  error, so that nothing ends up in the space `all` instead.
+  """
+  if SPACE is None:
+    return None
+  check_instance()
+  return ln.Space.get(name=SPACE)
+
+
 def track(script):
   """Track a run of `script`, given as its path from the root of the repository.
 
-  The run is labelled with the project of the task, which is created if needed.
+  The run is labelled with the project of the task, which is created if needed. The run and
+  what it makes go to the space of the task.
   """
   check_instance()
   project = get_project()
   # every task has its scripts at the same paths, so the task is part of the key
   # called from here, ln.track() would take this module as the source code of the script
-  ln.track(key=f"{TASK}/{script}", project=project, path=REPO_ROOT / script)
+  ln.track(key=f"{TASK}/{script}", project=project, space=get_space(), path=REPO_ROOT / script)
   link_to_github(script)
 
 
@@ -118,7 +135,7 @@ def get_project():
   """Get the project of the task, create it if needed."""
   project = ln.Project.filter(name=PROJECT).one_or_none()
   if project is None:
-    project = ln.Project(name=PROJECT, url=REPO_URL).save()
+    project = ln.Project(name=PROJECT, url=REPO_URL, space=get_space()).save()
   return project
 
 
@@ -166,6 +183,7 @@ def register_components(target_dirs, root=REPO_ROOT, create=True):
 
   check_instance()
   project = get_project() if create else None
+  space = get_space() if create else None
   uids = {}
   for target_dir in target_dirs:
     config = yaml.safe_load((Path(target_dir) / ".config.vsh.yaml").read_text())
@@ -174,7 +192,9 @@ def register_components(target_dirs, root=REPO_ROOT, create=True):
     source = component_source(target_dir, root)
     transform = ln.Transform.filter(key=key, hash=hash_string(source)).first()
     if transform is None and create:
-      transform = ln.Transform(key=key, source_code=source, kind="script", description=config.get("label")).save()
+      transform = ln.Transform(
+        key=key, source_code=source, kind="script", description=config.get("label"), space=space
+      ).save()
       transform.projects.add(project)
     uids[name] = transform.uid if transform else None
   return uids
@@ -183,14 +203,16 @@ def register_components(target_dirs, root=REPO_ROOT, create=True):
 def save_artifact(path, key, description):
   """Store `path` as an artifact under `key`, or get the one with the same key and content.
 
-  lamindb returns an artifact with the same content even if it has another key, which would
-  put a file under the wrong key in a collection. In that case a new artifact is made.
+  lamindb returns an artifact with the same content even if it has another key or is in
+  another space than that of the task, which would put a file under the wrong key or from the
+  wrong space in a collection. In that case a new artifact is made.
   """
-  artifact = ln.Artifact(path, key=key, description=description, overwrite_versions=False)
-  if artifact.key != key:
-    artifact = ln.Artifact.filter(key=key, hash=artifact.hash).first() or ln.Artifact(
-      path, key=key, description=description, overwrite_versions=False, skip_hash_lookup=True
-    )
+  space = get_space()
+  fields = {"key": key, "description": description, "overwrite_versions": False, "space": space}
+  artifact = ln.Artifact(path, **fields)
+  if artifact.key != key or (space and artifact.space != space):
+    same = {"key": key, "hash": artifact.hash, **({"space": space} if space else {})}
+    artifact = ln.Artifact.filter(**same).first() or ln.Artifact(path, **fields, skip_hash_lookup=True)
   return artifact.save()
 
 
@@ -216,7 +238,16 @@ def collect(artifacts, key, description):
     None,
   )
   if collection is None:
-    collection = ln.Collection(artifacts, key=key, description=description, skip_hash_lookup=True).save()
+    collection = ln.Collection(artifacts, key=key, description=description, skip_hash_lookup=True, space=get_space())
+    # a key has a collection of the same content only once: on saving a second one, lamindb
+    # adds these artifacts to the first one and returns that
+    same = ln.Collection.filter(key=key, hash=collection.hash).first()
+    if same is not None:
+      raise RuntimeError(
+        f"The collection {same.uid} has the key '{key}' and the same content, in other artifacts, "
+        "e.g. those of another space. LaminDB keeps one such collection: delete that one to make this one"
+      )
+    collection.save()
   print(f"lamin://{INSTANCE}/collection/{collection.uid}")
   return collection
 
@@ -322,6 +353,16 @@ def check_key_length(key):
     )
 
 
+def main_script(workflow):
+  """The main script of a workflow, e.g. `run_benchmark`, or of a component, e.g. `dataset_simulators/dyngen`.
+
+  Viash exports every component as a Nextflow workflow as well, so a component can be launched
+  on its own: by `<namespace>/<name>`.
+  """
+  path = workflow if "/" in workflow else f"workflows/{workflow}"
+  return f"target/nextflow/{path}/main.nf"
+
+
 def pipeline_transform(workflow, revision, create=True):
   """Get or create the transform of a workflow at a revision, for nf-lamin to track its run with.
 
@@ -337,7 +378,7 @@ def pipeline_transform(workflow, revision, create=True):
   gives None.
   """
   check_instance()
-  key = f"{REPO_URL}:target/nextflow/workflows/{workflow}/main.nf"
+  key = f"{REPO_URL}:{main_script(workflow)}"
   version = revision.name if revision.release else f"{revision.name}@{revision.commit[:7]}"
   if len(version) > MAX_VERSION_LENGTH:
     version = revision.commit[:12]
@@ -354,16 +395,32 @@ def pipeline_transform(workflow, revision, create=True):
       reference=f"{REPO_URL}/tree/{revision.commit}",
       reference_type="url",
       description=f"{workflow} of {TASK} ({revision.name})",
+      space=get_space(),
     ).save()
     transform.projects.add(get_project())
   return transform
 
 
-def launch(workflow, params, prefix, revision, *, labels, dry_run=False):
-  """Launch `target/nextflow/workflows/<workflow>/main.nf` of `revision` on de.NBI through Seqera.
+def workspace_secrets(dry_run=False):
+  """The names of the secrets of the Seqera workspace. A dry run goes on without them if tw can't list them."""
+  try:
+    out = subprocess.run(
+      ["tw", "-o", "json", "secrets", "list", "--workspace", SEQERA_WORKSPACE],
+      check=True, capture_output=True, text=True,
+    ).stdout
+  except (OSError, subprocess.CalledProcessError):
+    if dry_run:
+      return []
+    raise
+  return [secret["name"] for secret in yaml.safe_load(out)["secrets"]]
 
-  The outputs are published by nf-lamin to the instance connected to, under `prefix`. With
-  `dry_run`, the config and params are written and printed, but nothing is launched.
+
+def launch(workflow, params, prefix, revision, *, labels, dry_run=False):
+  """Launch a workflow or component of `revision` on de.NBI through Seqera, see `main_script()`.
+
+  The outputs are published by nf-lamin to the instance connected to, under `prefix`. The run
+  and its outputs go to the space of the task. With `dry_run`, the config and params are written
+  and printed, but nothing is launched.
   """
   work_dir = Path(tempfile.mkdtemp())
   timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
@@ -373,34 +430,46 @@ def launch(workflow, params, prefix, revision, *, labels, dry_run=False):
   transform = pipeline_transform(workflow, revision, create=not dry_run)
   transform_uid = transform.uid if transform else "<not made yet>"
 
+  # nf-lamin takes the space of the run from its settings, and that of the outputs from the
+  # storage location they are published to: the one of the space
+  space = get_space()
+  settings = {"instance": INSTANCE, "transform_uid": transform_uid, **({"space_uid": space.uid} if space else {})}
+  publish_dir = f"lamin://{INSTANCE}?{f'space={space.uid}&' if space else ''}prefix={prefix}"
+
   config = work_dir / "nextflow.config"
   config.write_text(
     "\n".join([
       (helpers_dir / "labels_denbi.config").read_text(),
       (helpers_dir / "lamin_denbi.config").read_text(),
-      f"lamin {{ instance = '{INSTANCE}'; transform_uid = '{transform_uid}' }}",
+      "lamin { " + "; ".join(f"{name} = '{value}'" for name, value in settings.items()) + " }",
       f"trace {{ file = '{SCRATCH_DIR}/{prefix}/trace_{timestamp}.txt' }}",
+      # The images of a branch build (`build_main`) are pushed again under the same tag, and Docker
+      # on the workers keeps running the copy it has. Check the registry for a newer image (one
+      # request per task); a release has images tagged with its version, which stay put.
+      *([] if revision.release else ["docker { runOptions = '--pull=always' }"]),
     ])
   )
+  # HF_TOKEN is optional: only ask for it when the workspace has it
+  secrets = ["LAMIN_BOT_API_KEY", *(["HF_TOKEN"] if "HF_TOKEN" in workspace_secrets(dry_run) else [])]
   params_file = work_dir / "params.yaml"
-  params_file.write_text(yaml.safe_dump({**params, "publish_dir": f"lamin://{INSTANCE}?prefix={prefix}"}, sort_keys=False))
+  params_file.write_text(yaml.safe_dump({**params, "publish_dir": publish_dir}, sort_keys=False))
 
   command = [
     "tw", "launch", REPO_URL,
     # the commit, so a branch that moves on can't run other code than what was looked at
     "--revision", revision.commit,
     "--pull-latest",
-    "--main-script", f"target/nextflow/workflows/{workflow}/main.nf",
+    "--main-script", main_script(workflow),
     "--workspace", SEQERA_WORKSPACE,
     "--compute-env", SEQERA_COMPUTE_ENV,
     "--params-file", str(params_file),
     "--config", str(config),
     "--labels", labels,
-    "--workspace-secrets", "LAMIN_BOT_API_KEY",
+    "--workspace-secrets", ",".join(secrets),
   ]
 
   ids = ", ".join(entry["id"] for entry in params.get("param_list", []))
-  print(f"{workflow} of {revision.name} ({revision.version}) -> lamin://{INSTANCE}?prefix={prefix}: {ids}")
+  print(f"{workflow} of {revision.name} ({revision.version}) -> {publish_dir}: {ids}")
   print(f"  config: {config}\n  params: {params_file}")
   if dry_run:
     print("  " + " ".join(command))
