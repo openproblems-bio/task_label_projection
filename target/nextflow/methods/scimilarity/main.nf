@@ -3436,9 +3436,9 @@ meta = [
     "engine" : "docker",
     "output" : "target/nextflow/methods/scimilarity",
     "viash_version" : "0.9.7",
-    "git_commit" : "3022c13c80eabc7e9f24a01b9f687111e6e1bfa7",
+    "git_commit" : "9bf612b77bb69b988a5cbd6adbdca897f5df8f9f",
     "git_remote" : "https://github.com/openproblems-bio/task_label_projection",
-    "git_tag" : "v2.1.0-rc1-17-g3022c13"
+    "git_tag" : "v2.1.0-rc1-18-g9bf612b"
   },
   "package_config" : {
     "name" : "task_label_projection",
@@ -3652,12 +3652,10 @@ else:
         print(f".zip path: '{par['model']}'", flush=True)
         with zipfile.ZipFile(par["model"], "r") as zip_file:
             zip_file.extractall(model_dir)
-    elif tarfile.is_tarfile(par["model"]) and par["model"].endswith(
-        ".tar.gz"
-    ):
-        print(f"\\\\n>>> Extracting model directory from .tar.gz...", flush=True)
-        print(f".tar.gz path: '{par['model']}'", flush=True)
-        with tarfile.open(par["model"], "r:gz") as tar_file:
+    elif tarfile.is_tarfile(par["model"]):
+        print(f"\\\\n>>> Extracting model directory from tar archive...", flush=True)
+        print(f"Archive path: '{par['model']}'", flush=True)
+        with tarfile.open(par["model"], "r:*") as tar_file:
             tar_file.extractall(model_dir)
             model_dir = os.path.join(model_dir, os.listdir(model_dir)[0])
     else:
