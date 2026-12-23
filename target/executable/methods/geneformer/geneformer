@@ -460,9 +460,9 @@ ENV OPENBLAS_NUM_THREADS=4
 ENV MKL_NUM_THREADS=4
 ENV NUMBA_NUM_THREADS=4
 LABEL org.opencontainers.image.description="Companion container for running component methods geneformer"
-LABEL org.opencontainers.image.created="2026-12-23T12:00:29Z"
+LABEL org.opencontainers.image.created="2026-12-23T13:27:31Z"
 LABEL org.opencontainers.image.source="https://huggingface.co/ctheodoris/Geneformer"
-LABEL org.opencontainers.image.revision="9f394bc6a9b3cfc9b52dd128ebcd50c62442e334"
+LABEL org.opencontainers.image.revision="599953d863e9920be2699e8e857b20c36f1e77c1"
 LABEL org.opencontainers.image.version="build_main"
 
 VIASHDOCKER

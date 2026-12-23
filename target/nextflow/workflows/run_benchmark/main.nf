@@ -3727,9 +3727,9 @@ meta = [
     "engine" : "native",
     "output" : "target/nextflow/workflows/run_benchmark",
     "viash_version" : "0.9.7",
-    "git_commit" : "9f394bc6a9b3cfc9b52dd128ebcd50c62442e334",
+    "git_commit" : "599953d863e9920be2699e8e857b20c36f1e77c1",
     "git_remote" : "https://github.com/openproblems-bio/task_label_projection",
-    "git_tag" : "v2.1.0-rc1-14-g9f394bc"
+    "git_tag" : "v2.1.0-rc1-15-g599953d"
   },
   "package_config" : {
     "name" : "task_label_projection",
@@ -3899,9 +3899,9 @@ methods = [
   random_labels,
   true_labels,
 
-  // the models of geneformer and scprint, which they would download from Hugging Face, stored in
-  // LaminDB by scripts/create_resources/upload_models.py. A string, not file(): only nf-lamin knows
-  // lamin://, and it is only loaded in runs that publish to LaminDB
+  // the models of the foundation model methods, stored in LaminDB by
+  // scripts/create_resources/upload_models.py. A string, not file(): only nf-lamin knows lamin://,
+  // and it is only loaded in runs that publish to LaminDB
   geneformer.run(
     args: [model_dir: "lamin://openproblems-bio/openproblems/artifact/rOJvSaP5AIVLrz2a0000"]
   ),
@@ -3915,16 +3915,16 @@ methods = [
   cellmapper_scvi,
 
   scgpt_finetuned.run(
-    args: [model: file("s3://openproblems-work/cache/scGPT_human.zip")]
+    args: [model: "lamin://openproblems-bio/openproblems-staging/artifact/zYktdIsn9p4zJ1La0000"]
   ),
   scgpt_zeroshot.run(
-    args: [model: file("s3://openproblems-work/cache/scGPT_human.zip")]
+    args: [model: "lamin://openproblems-bio/openproblems-staging/artifact/zYktdIsn9p4zJ1La0000"]
   ),
   scimilarity.run(
-    args: [model: file("s3://openproblems-work/cache/scimilarity-model_v1.1.tar.gz")]
+    args: [model: "lamin://openproblems-bio/openproblems-staging/artifact/e2SDvBc8KAdv8jAR0000"]
   ),
   scimilarity_knn.run(
-    args: [model: file("s3://openproblems-work/cache/scimilarity-model_v1.1.tar.gz")]
+    args: [model: "lamin://openproblems-bio/openproblems-staging/artifact/e2SDvBc8KAdv8jAR0000"]
   ),
   scprint.run(
     args: [model_dir: "lamin://openproblems-bio/openproblems/artifact/58ds16qVaqKOMH8l0000"]
@@ -3932,7 +3932,7 @@ methods = [
   seurat_transferdata,
   singler,
   uce.run(
-    args: [model: file("s3://openproblems-work/cache/uce-model-v5.zip")]
+    args: [model: "lamin://openproblems-bio/openproblems-staging/artifact/S35YpvRLJKj84JWk0000"]
   ),
   xgboost
 ]
