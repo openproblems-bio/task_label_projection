@@ -128,6 +128,9 @@ input_train.write_h5ad(os.path.join(input_train_dir, "input_train.h5ad"))
 input_test.X = input_test.layers["counts"]
 input_test.var["ensembl_id"] = input_test.var["feature_id"]
 input_test.obs["n_counts"] = input_test.layers["counts"].sum(axis=1)
+# the tokenizer leaves out cells without any gene in its vocabulary, so carry the position of each
+# cell through it to put the predictions back in place
+input_test.obs["cell_idx"] = np.arange(input_test.n_obs)
 input_test.write_h5ad(os.path.join(input_test_dir, "input_test.h5ad"))
 
 def tryParallelFunction(fun, label):
@@ -167,6 +170,7 @@ print(">>> Tokenizing test data...", flush=True)
 
 def tokenize_test(nproc):
     tokenizer = TranscriptomeTokenizer(
+        custom_attr_name_dict={"cell_idx": "cell_idx"},
         model_input_size=model_details["input_size"],
         special_token=model_details["special_token"],
         gene_median_file=dictionary_files["gene_median"],
@@ -181,6 +185,16 @@ def tokenize_test(nproc):
 
 
 tokenizer = tryParallelFunction(tokenize_test, "Tokenizing test data")
+
+# check before fine-tuning that every test cell can get a prediction
+test_data = datasets.load_from_disk(tokenized_test_dir + "/tokenized.dataset")
+cell_idx = np.array(test_data["cell_idx"])
+missing = np.setdiff1d(np.arange(input_test.n_obs), cell_idx)
+if missing.size > 0:
+    raise ValueError(
+        f"{missing.size} of the {input_test.n_obs} test cells have no gene in Geneformer's vocabulary, "
+        f"so it cannot predict their label, e.g. {', '.join(input_test.obs_names[missing[:5]])}"
+    )
 print(">>> Fine-tuning pre-trained geneformer model...", flush=True)
 
 def train_classifier(nproc):
@@ -240,7 +254,6 @@ with open(dictionary_files["token"], "rb") as f:
 # Load fine-tuned model
 model = BertForSequenceClassification.from_pretrained(classifier_fine_tuned_dir)
 
-test_data = datasets.load_from_disk(tokenized_test_dir + "/tokenized.dataset")
 test_data = test_data.add_column("label", [0] * len(test_data))
 
 # Get predictions
@@ -256,7 +269,9 @@ predicted_logits = [
     predictions.predictions[i][predicted_label_ids[i]]
     for i in range(len(predicted_label_ids))
 ]
-input_test.obs["label_pred"] = [id_class_dict[p] for p in predicted_label_ids]
+label_pred = np.empty(input_test.n_obs, dtype=object)
+label_pred[cell_idx] = [id_class_dict[p] for p in predicted_label_ids]
+input_test.obs["label_pred"] = label_pred
 
 print(">>> Write output AnnData to file", flush=True)
 output = ad.AnnData(

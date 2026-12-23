@@ -36,6 +36,8 @@ Follows version 2.0.1 of the [task template](https://github.com/openproblems-bio
 
 * `uce`: set the gene symbols as `var_names` without an index name. The common datasets in LaminDB store `feature_name` as categorical, and anndata refuses to write an index whose name is also a column with other values (PR #54).
 
+* `geneformer`: carry the position of each test cell through tokenization, as in openproblems-bio/task_batch_integration#130, and stop before fine-tuning if the tokenizer left out a test cell because none of its genes are in Geneformer's vocabulary. Before, such a cell made the tokenizer fail with `'NoneType' object has no attribute 'items'`, as it only handles left-out cells when a cell attribute is passed.
+
 * `scgpt_zeroshot`: drop the `anndata<0.12` and `zarr<3` pins, which cannot read zarr v3, and build the embedding AnnData itself instead of with `embed_data(return_new_adata=True)` (PR #54).
 
 # task_label_projection 2.1.0
