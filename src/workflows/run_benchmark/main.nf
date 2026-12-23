@@ -29,16 +29,16 @@ methods = [
   cellmapper_scvi,
 
   scgpt_finetuned.run(
-    args: [model: "lamin://openproblems-bio/openproblems-staging/artifact/zYktdIsn9p4zJ1La0000"]
+    args: [model: "lamin://openproblems-bio/openproblems/artifact/sjxBuRjfJOveCdlI0000"]
   ),
   scgpt_zeroshot.run(
-    args: [model: "lamin://openproblems-bio/openproblems-staging/artifact/zYktdIsn9p4zJ1La0000"]
+    args: [model: "lamin://openproblems-bio/openproblems/artifact/sjxBuRjfJOveCdlI0000"]
   ),
   scimilarity.run(
-    args: [model: "lamin://openproblems-bio/openproblems-staging/artifact/e2SDvBc8KAdv8jAR0000"]
+    args: [model: "lamin://openproblems-bio/openproblems/artifact/e3XfJmAKku0eTcJr0000"]
   ),
   scimilarity_knn.run(
-    args: [model: "lamin://openproblems-bio/openproblems-staging/artifact/e2SDvBc8KAdv8jAR0000"]
+    args: [model: "lamin://openproblems-bio/openproblems/artifact/e3XfJmAKku0eTcJr0000"]
   ),
   scprint.run(
     args: [model_dir: "lamin://openproblems-bio/openproblems/artifact/58ds16qVaqKOMH8l0000"]
@@ -46,7 +46,7 @@ methods = [
   seurat_transferdata,
   singler,
   uce.run(
-    args: [model: "lamin://openproblems-bio/openproblems-staging/artifact/S35YpvRLJKj84JWk0000"]
+    args: [model: "lamin://openproblems-bio/openproblems/artifact/WIyvkGu6mlZGQLYn0000"]
   ),
   xgboost
 ]

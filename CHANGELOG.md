@@ -18,7 +18,7 @@ Follows version 2.0.1 of the [task template](https://github.com/openproblems-bio
 
 * `geneformer`, `scprint`: take their models from LaminDB instead of Hugging Face, which rate limits the de.NBI cluster. `scripts/create_resources/upload_models.py` stores the files of each model as a folder under `models/<method>`, which `run_benchmark` passes as the new argument `--model_dir`. Without it, the methods still download from Hugging Face (PR #57, #58).
 
-* `run_benchmark`: take the models of `scgpt_finetuned`, `scgpt_zeroshot` (scGPT_human, Google Drive), `scimilarity`, `scimilarity_knn` (SCimilarity v1.1, Zenodo) and `uce` (the 33-layer model, figshare) from LaminDB instead of copies on S3 whose origin was not recorded. `scripts/create_resources/upload_models.py` downloads them from where their authors publish them and checks them against the md5 that the source publishes, or that the files had when checked. The files are the same as the S3 copies, so the results don't change.
+* `run_benchmark`: take the models of `scgpt_finetuned`, `scgpt_zeroshot` (scGPT_human, Google Drive), `scimilarity`, `scimilarity_knn` (SCimilarity v1.1, Zenodo) and `uce` (the 33-layer model, figshare) from LaminDB instead of copies on S3 whose origin was not recorded. `scripts/create_resources/upload_models.py` downloads them from where their authors publish them and checks them against the md5 that the source publishes, or that the files had when checked. The files are the same as the S3 copies, so the results don't change (PR #59, #61).
 
 * Update `common` to the commit of task_template 2.0.0, `openproblems` to v2.2.0 instead of `build/main`, and the GitHub Actions to v7 (PR #52).
 
