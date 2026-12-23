@@ -3727,9 +3727,9 @@ meta = [
     "engine" : "native",
     "output" : "target/nextflow/workflows/run_benchmark",
     "viash_version" : "0.9.7",
-    "git_commit" : "2b5478f5ca0bf7b2fba40ecc783aaa3a619e1dcc",
+    "git_commit" : "3022c13c80eabc7e9f24a01b9f687111e6e1bfa7",
     "git_remote" : "https://github.com/openproblems-bio/task_label_projection",
-    "git_tag" : "v2.1.0-rc1-16-g2b5478f"
+    "git_tag" : "v2.1.0-rc1-17-g3022c13"
   },
   "package_config" : {
     "name" : "task_label_projection",
@@ -3915,16 +3915,16 @@ methods = [
   cellmapper_scvi,
 
   scgpt_finetuned.run(
-    args: [model: "lamin://openproblems-bio/openproblems-staging/artifact/zYktdIsn9p4zJ1La0000"]
+    args: [model: "lamin://openproblems-bio/openproblems/artifact/sjxBuRjfJOveCdlI0000"]
   ),
   scgpt_zeroshot.run(
-    args: [model: "lamin://openproblems-bio/openproblems-staging/artifact/zYktdIsn9p4zJ1La0000"]
+    args: [model: "lamin://openproblems-bio/openproblems/artifact/sjxBuRjfJOveCdlI0000"]
   ),
   scimilarity.run(
-    args: [model: "lamin://openproblems-bio/openproblems-staging/artifact/e2SDvBc8KAdv8jAR0000"]
+    args: [model: "lamin://openproblems-bio/openproblems/artifact/e3XfJmAKku0eTcJr0000"]
   ),
   scimilarity_knn.run(
-    args: [model: "lamin://openproblems-bio/openproblems-staging/artifact/e2SDvBc8KAdv8jAR0000"]
+    args: [model: "lamin://openproblems-bio/openproblems/artifact/e3XfJmAKku0eTcJr0000"]
   ),
   scprint.run(
     args: [model_dir: "lamin://openproblems-bio/openproblems/artifact/58ds16qVaqKOMH8l0000"]
@@ -3932,7 +3932,7 @@ methods = [
   seurat_transferdata,
   singler,
   uce.run(
-    args: [model: "lamin://openproblems-bio/openproblems-staging/artifact/S35YpvRLJKj84JWk0000"]
+    args: [model: "lamin://openproblems-bio/openproblems/artifact/WIyvkGu6mlZGQLYn0000"]
   ),
   xgboost
 ]

@@ -370,9 +370,9 @@ build_info:
   output: "target/executable/control_methods/majority_vote"
   executable: "target/executable/control_methods/majority_vote/majority_vote"
   viash_version: "0.9.7"
-  git_commit: "2b5478f5ca0bf7b2fba40ecc783aaa3a619e1dcc"
+  git_commit: "3022c13c80eabc7e9f24a01b9f687111e6e1bfa7"
   git_remote: "https://github.com/openproblems-bio/task_label_projection"
-  git_tag: "v2.1.0-rc1-16-g2b5478f"
+  git_tag: "v2.1.0-rc1-17-g3022c13"
 package_config:
   name: "task_label_projection"
   version: "build_main"
