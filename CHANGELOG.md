@@ -22,6 +22,8 @@ Follows version 2.0.1 of the [task template](https://github.com/openproblems-bio
 
 * Update `common` to the commit of task_template 2.0.0, `openproblems` to v2.2.0 instead of `build/main`, and the GitHub Actions to v7 (PR #52).
 
+* Update `common` to openproblems-bio/common_resources@4845815. On de.NBI, runs of a branch pull its images again instead of reusing ones a worker has cached under the same tag, pass `HF_TOKEN` to the methods when the Seqera workspace has that secret (common_resources#53), and give the process that publishes files 16 GB instead of a whole node (common_resources#55). It also brings `info.lamin_space` (common_resources#52), which this task doesn't set, and launching a single component (common_resources#54).
+
 * `geneformer`: install the package and download the model files from the same commit of `ctheodoris/Geneformer` (`1f7fbae4`), the one whose model files are stored in LaminDB, instead of from its main branch. The settings of each model are in a table, as in openproblems-bio/task_batch_integration#131.
 
 * `src/api`: describe the `dataset_*` fields of the common datasets, the training and test data and the solution as the common datasets of `openproblems-bio/datasets` v0.2.1 do: `dataset_url` is required, `dataset_reference` is a list of DOIs or BibTeX entries and `dataset_organism` is the name of the organism, such as `Homo sapiens` (task_template 2.0.1, PR #56).
