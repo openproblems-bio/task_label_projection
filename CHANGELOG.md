@@ -38,6 +38,8 @@ Follows version 2.0.1 of the [task template](https://github.com/openproblems-bio
 
 * `scgpt_finetuned`: subset the test genes with their own vocabulary mask instead of that of the already subset training data, which failed as soon as a gene was not in scGPT's vocabulary (PR #54).
 
+* `scgpt_finetuned`: bin and tokenise the expression of each cell from the sparse matrix instead of making the whole matrix dense, which ran out of host memory on `immune_cell_atlas`. The tokens are the same as before. Run with `veryhightime`, as fine-tuning on `gtex_v9` takes about 10 hours (PR #65).
+
 * `uce`: index the chromosome of each gene by position before handing it to UCE, which looks it up as `chroms[choice_idx]`. pandas 3 no longer falls back to positions for integer keys on an index of gene symbols, so `uce` failed on every dataset with a `KeyError` (PR #64).
 
 * `uce`: set the gene symbols as `var_names` without an index name. The common datasets in LaminDB store `feature_name` as categorical, and anndata refuses to write an index whose name is also a column with other values (PR #54).

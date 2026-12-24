@@ -3435,7 +3435,7 @@ meta = [
       "id" : "nextflow",
       "directives" : {
         "label" : [
-          "hightime",
+          "veryhightime",
           "highmem",
           "midcpu",
           "hugegpu",
@@ -3499,9 +3499,9 @@ meta = [
     "engine" : "docker",
     "output" : "target/nextflow/methods/scgpt_finetuned",
     "viash_version" : "0.9.7",
-    "git_commit" : "c84808f5715c6873346b3cfd517fdfcf516643f8",
+    "git_commit" : "810c801396b95fdd500eeb5319fcd2446679725f",
     "git_remote" : "https://github.com/openproblems-bio/task_label_projection",
-    "git_tag" : "v2.1.0-rc1-20-gc84808f"
+    "git_tag" : "v2.1.0-rc1-21-g810c801"
   },
   "package_config" : {
     "name" : "task_label_projection",
@@ -3650,7 +3650,6 @@ import gdown
 import numpy as np
 import scgpt
 import torch
-from scipy.sparse import issparse
 from sklearn.model_selection import train_test_split
 
 
@@ -3693,7 +3692,15 @@ dep = {
 
 sys.path.append(meta["resources_dir"])
 from exit_codes import exit_non_applicable
-from functions import prepare_data, prepare_dataloader, train, test, evaluate
+from functions import (
+    bin_expression,
+    tokenize_and_pad,
+    prepare_data,
+    prepare_dataloader,
+    train,
+    test,
+    evaluate,
+)
 
 print(f"====== scGPT version {scgpt.__version__} ======", flush=True)
 
@@ -3804,7 +3811,6 @@ pad_token = "<pad>"
 special_tokens = ["<pad>", "<cls>", "<eoc>"]
 mask_value = -1
 pad_value = -2
-max_seq_len = input_train.n_vars + 1
 
 # settings for training
 training_settings = dict(
@@ -3886,24 +3892,23 @@ preprocessor = scgpt.preprocess.Preprocessor(
     result_log1p_key="X_log1p",
     subset_hvg=False,  # whether to subset the raw data to highly variable genes
     hvg_flavor="seurat_v3",
-    binning=hyperparameters[
-        "n_bins"
-    ],  # whether to bin the raw data and to what number of bins
-    result_binned_key="X_binned",  # the key in input_train.layers to store the binned data
+    binning=None,  # binned below by bin_expression(), which keeps the data sparse
 )
 
 preprocessor(input_train, batch_key="batch")
+input_train.layers["X_binned"] = bin_expression(
+    input_train.layers["X_log1p"], hyperparameters["n_bins"]
+)
 print(f"input_train: {input_train}", flush=True)
 preprocessor(input_test, batch_key="batch")
+input_test.layers["X_binned"] = bin_expression(
+    input_test.layers["X_log1p"], hyperparameters["n_bins"]
+)
 print(f"input_test: {input_test}", flush=True)
 
 ################### SPLIT AND TOKENIZE ###################
 print("\\\\n>>> Splitting and tokenizing data...", flush=True)
-all_counts = (
-    input_train.layers["X_binned"].A
-    if issparse(input_train.layers["X_binned"])
-    else input_train.layers["X_binned"]
-)
+all_counts = input_train.layers["X_binned"]
 genes = input_train.var["feature_name"].tolist()
 
 (
@@ -3922,25 +3927,19 @@ genes = input_train.var["feature_name"].tolist()
 )
 
 gene_ids = np.array(vocab(genes), dtype=int)
-tokenized_train = scgpt.tokenizer.tokenize_and_pad_batch(
+tokenized_train = tokenize_and_pad(
     train_data,
     gene_ids,
-    max_len=max_seq_len,
     vocab=vocab,
     pad_token=pad_token,
     pad_value=pad_value,
-    append_cls=True,  # append <cls> token at the beginning
-    include_zero_gene=hyperparameters["include_zero_gene"],
 )
-tokenized_valid = scgpt.tokenizer.tokenize_and_pad_batch(
+tokenized_valid = tokenize_and_pad(
     valid_data,
     gene_ids,
-    max_len=max_seq_len,
     vocab=vocab,
     pad_token=pad_token,
     pad_value=pad_value,
-    append_cls=True,
-    include_zero_gene=hyperparameters["include_zero_gene"],
 )
 logger.info(
     f"train set number of samples: {tokenized_train['genes'].shape[0]}, "
@@ -4136,7 +4135,6 @@ predictions = test(
     input_test,
     hyperparameters,
     gene_ids,
-    max_seq_len,
     vocab,
     pad_token,
     pad_value,
@@ -4546,7 +4544,7 @@ meta["defaults"] = [
     "tag" : "build_main"
   },
   "label" : [
-    "hightime",
+    "veryhightime",
     "highmem",
     "midcpu",
     "hugegpu",

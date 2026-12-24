@@ -499,9 +499,9 @@ build_info:
   output: "target/nextflow/workflows/run_benchmark"
   executable: "target/nextflow/workflows/run_benchmark/main.nf"
   viash_version: "0.9.7"
-  git_commit: "c84808f5715c6873346b3cfd517fdfcf516643f8"
+  git_commit: "810c801396b95fdd500eeb5319fcd2446679725f"
   git_remote: "https://github.com/openproblems-bio/task_label_projection"
-  git_tag: "v2.1.0-rc1-20-gc84808f"
+  git_tag: "v2.1.0-rc1-21-g810c801"
   dependencies:
   - "target/dependencies/github/openproblems-bio/openproblems/v2.2.0/nextflow/utils/extract_uns_metadata"
   - "target/dependencies/github/openproblems-bio/openproblems/v2.2.0/nextflow/reporting/process_task_results"

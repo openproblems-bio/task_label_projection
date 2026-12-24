@@ -3,9 +3,53 @@ import time
 import warnings
 import numpy as np
 import scgpt
-from scipy.sparse import issparse
+import scipy.sparse
 import torch
 from torch.utils.data import Dataset, DataLoader
+
+
+def bin_expression(X, n_bins):
+    """
+    Bin the expression of each cell as the binning step of `scgpt.preprocess.Preprocessor`
+    does, without making the matrix dense.
+    """
+    X = scipy.sparse.csr_matrix(X, copy=True)
+    X.eliminate_zeros()
+    X.sort_indices()
+    if X.nnz > 0 and X.data.min() < 0:
+        raise ValueError(f"Assuming non-negative data, but got min value {X.data.min()}.")
+
+    data = np.zeros(X.nnz, dtype=np.int64)
+    for i in range(X.shape[0]):
+        start, end = X.indptr[i], X.indptr[i + 1]
+        if start == end:
+            continue
+        row = X.data[start:end]
+        bins = np.quantile(row, np.linspace(0, 1, n_bins - 1))
+        data[start:end] = scgpt.preprocess._digitize(row, bins)
+    return scipy.sparse.csr_matrix((data, X.indices, X.indptr), shape=X.shape)
+
+
+def tokenize_and_pad(X, gene_ids, vocab, pad_token, pad_value, cls_token="<cls>"):
+    """
+    Tokenize the expressed genes of each cell, prepend a <cls> token and pad to the longest
+    cell, as `scgpt.tokenizer.tokenize_and_pad_batch()` does with `include_zero_gene=False`,
+    without making the matrix dense. `X` is a binned matrix made by `bin_expression()`.
+    """
+    n_cells = X.shape[0]
+    n_expressed = np.diff(X.indptr)
+    max_len = n_expressed.max() + 1
+
+    genes = torch.full((n_cells, max_len), vocab[pad_token], dtype=torch.long)
+    values = torch.full((n_cells, max_len), pad_value, dtype=torch.float)
+    genes[:, 0] = vocab[cls_token]
+    values[:, 0] = 0
+
+    rows = np.repeat(np.arange(n_cells), n_expressed)
+    cols = np.arange(X.nnz) - np.repeat(X.indptr[:-1], n_expressed) + 1
+    genes[rows, cols] = torch.from_numpy(np.asarray(gene_ids)[X.indices]).long()
+    values[rows, cols] = torch.from_numpy(X.data).float()
+    return {"genes": genes, "values": values}
 
 
 def prepare_data(
@@ -432,7 +476,6 @@ def evaluate(
                     do_sample=False,
                 )
                 output_values = output_dict["cls_output"]
-                print(output_values)
                 if not return_raw:
                     loss = criterion_cls(output_values, celltype_labels)
                     if training_settings["DAB"]:
@@ -459,7 +502,6 @@ def test(
     adata,
     hyperparameters,
     gene_ids,
-    max_seq_len,
     vocab,
     pad_token,
     pad_value,
@@ -469,24 +511,15 @@ def test(
     criterion_cls,
     criterion_dab,
 ):
-    all_counts = (
-        adata.layers["X_binned"].A
-        if issparse(adata.layers["X_binned"])
-        else adata.layers["X_binned"]
-    )
-
     batch_ids = adata.obs["batch_id"].tolist()
     batch_ids = np.array(batch_ids)
 
-    tokenized_test = scgpt.tokenizer.tokenize_and_pad_batch(
-        all_counts,
+    tokenized_test = tokenize_and_pad(
+        adata.layers["X_binned"],
         gene_ids,
-        max_len=max_seq_len,
         vocab=vocab,
         pad_token=pad_token,
         pad_value=pad_value,
-        append_cls=True,  # append <cls> token at the beginning
-        include_zero_gene=hyperparameters["include_zero_gene"],
     )
 
     input_values_test = scgpt.tokenizer.random_mask_value(

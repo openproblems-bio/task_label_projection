@@ -285,9 +285,9 @@ build_info:
   output: "target/nextflow/methods/logistic_regression"
   executable: "target/nextflow/methods/logistic_regression/main.nf"
   viash_version: "0.9.7"
-  git_commit: "c84808f5715c6873346b3cfd517fdfcf516643f8"
+  git_commit: "810c801396b95fdd500eeb5319fcd2446679725f"
   git_remote: "https://github.com/openproblems-bio/task_label_projection"
-  git_tag: "v2.1.0-rc1-20-gc84808f"
+  git_tag: "v2.1.0-rc1-21-g810c801"
 package_config:
   name: "task_label_projection"
   version: "build_main"
