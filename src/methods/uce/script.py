@@ -150,6 +150,8 @@ offset = species_to_offsets[species]
 pe_row_idxs, dataset_chroms, dataset_pos = adata_path_to_prot_chrom_starts(
     processed_train, species, spec_pe_genes, gene_to_chrom_pos, offset
 )
+# index the chromosomes by position, as UCE looks them up by position
+dataset_chroms = dataset_chroms.reset_index(drop=True)
 torch.save({model_args["name"]: pe_row_idxs}, model_args["pe_idx_path"])
 with open(model_args["chroms_path"], "wb+") as f:
     pickle.dump({model_args["name"]: dataset_chroms}, f)
@@ -232,6 +234,8 @@ print("\n>>> Generating test data indexes...", flush=True)
 pe_row_idxs, dataset_chroms, dataset_pos = adata_path_to_prot_chrom_starts(
     processed_test, species, spec_pe_genes, gene_to_chrom_pos, offset
 )
+# index the chromosomes by position, as UCE looks them up by position
+dataset_chroms = dataset_chroms.reset_index(drop=True)
 torch.save({model_args["name_test"]: pe_row_idxs}, model_args["pe_idx_path"])
 with open(model_args["chroms_path"], "wb+") as f:
     pickle.dump({model_args["name_test"]: dataset_chroms}, f)
