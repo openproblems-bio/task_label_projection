@@ -1,0 +1,86 @@
+__merge__: /src/api/comp_method.yaml
+
+name: joint_scanvi_pro
+label: JointScANVI-Pro
+summary: "Dual-dispersion joint transductive scVI->scANVI with rare-marker rescue and probability-space multi-head latent calibration"
+description: |
+  JointScANVI-Pro improves upon reference-only scArches and baseline scANVI for single-cell
+  label projection across both donor/disease shifts and severe cross-assay platform warps
+  (e.g. 10x -> Smart-seq2) with zero test-label leakage:
+
+  1. **Exact HVG + Rare-Class Specificity Marker Rescue (strictly on `input_train`)**:
+     Retains 100% of `var["hvg"]` (or descending `var["hvg_score"]` top-2,000, fixing the
+     ascending `argsort()` bug in baseline `scanvi`/`cellmapper_scvi`) and appends up to
+     `max_extra_markers` high-specificity Welch z-score markers exclusively for rare classes
+     (`5 <= n_c < 150`), preventing rare cell-type erasure without diluting the NB likelihood.
+  2. **Dual-Dispersion Joint Transductive `SCVI -> SCANVI` Backbone**:
+     Concatenates `[input_train (labeled), input_test (label="Unknown")]`, pretrains `SCVI`
+     jointly across reference and query batches (`deeply_inject_covariates=True`,
+     `encode_covariates=True`, `use_layer_norm="both"`), and fine-tunes `SCANVI` semi-supervised
+     EM under two complementary negative-binomial likelihoods:
+       - **Branch A (`dispersion="gene"`)**: sharp shared-dispersion manifold for donor shifts.
+       - **Branch B (`dispersion="gene-batch"`)**: batch-specific overdispersion directly absorbing
+         severe cross-assay amplification and gene-length warps where frozen scArches decoders degrade.
+  3. **Matched Probability-Space Multi-Head Latent Calibration + Query Manifold Smoothing**:
+     Within each aligned `Z_scanvi` latent space, blends native `SCANVI` soft posteriors with
+     Adaptive-Bandwidth Cosine Soft-kNN (`k=30`) and L2 Multinomial Logistic Regression strictly
+     in matched probability space (`0.60*P_scanvi + 0.25*P_knn + 0.15*P_lr`), averages both
+     dispersion branches, and applies gentle per-query-batch internal cosine kNN smoothing (`alpha=0.10`).
+references:
+  doi:
+    - 10.15252/msb.20209620
+    - 10.1038/s41587-021-01001-7
+links:
+  repository: https://github.com/zzhiwen168/sc-openbench
+  documentation: https://github.com/zzhiwen168/sc-openbench
+info:
+  preferred_normalization: counts
+arguments:
+  - name: "--n_latent"
+    type: integer
+    default: 30
+    description: "Number of latent dimensions in SCVI/SCANVI."
+  - name: "--n_hidden"
+    type: integer
+    default: 128
+    description: "Number of hidden units per MLP layer."
+  - name: "--n_layers"
+    type: integer
+    default: 2
+    description: "Number of hidden layers in encoder/decoder."
+  - name: "--scvi_epochs"
+    type: integer
+    default: 120
+    description: "Maximum epochs for joint SCVI pretraining."
+  - name: "--scanvi_epochs"
+    type: integer
+    default: 60
+    description: "Maximum epochs for joint SCANVI semi-supervised fine-tuning."
+  - name: "--max_extra_markers"
+    type: integer
+    default: 250
+    description: "Maximum number of rare-class specificity marker genes appended to HVGs."
+  - name: "--smooth_alpha"
+    type: double
+    default: 0.10
+    description: "Per-query-batch internal cosine kNN probability smoothing weight."
+  - name: "--seed"
+    type: integer
+    default: 0
+    description: "Base random seed."
+resources:
+  - type: python_script
+    path: script.py
+engines:
+  - type: docker
+    image: openproblems/base_pytorch_nvidia:1
+    setup:
+      - type: python
+        packages:
+          - scvi-tools>=1.3.0
+          - scikit-learn
+runners:
+  - type: executable
+  - type: nextflow
+    directives:
+      label: [midtime, highmem, midcpu, biggpu]

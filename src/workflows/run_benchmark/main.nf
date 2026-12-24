@@ -27,6 +27,7 @@ methods = [
   scanvi_scarches,
   cellmapper_linear,
   cellmapper_scvi,
+  joint_scanvi_pro,
 
   scgpt_finetuned.run(
     args: [model: "lamin://openproblems-bio/openproblems/artifact/sjxBuRjfJOveCdlI0000"]
