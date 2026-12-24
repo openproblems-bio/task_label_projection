@@ -38,6 +38,8 @@ Follows version 2.0.1 of the [task template](https://github.com/openproblems-bio
 
 * `scgpt_finetuned`: subset the test genes with their own vocabulary mask instead of that of the already subset training data, which failed as soon as a gene was not in scGPT's vocabulary (PR #54).
 
+* `uce`: index the chromosome of each gene by position before handing it to UCE, which looks it up as `chroms[choice_idx]`. pandas 3 no longer falls back to positions for integer keys on an index of gene symbols, so `uce` failed on every dataset with a `KeyError` (PR #64).
+
 * `uce`: set the gene symbols as `var_names` without an index name. The common datasets in LaminDB store `feature_name` as categorical, and anndata refuses to write an index whose name is also a column with other values (PR #54).
 
 * `geneformer`: carry the position of each test cell through tokenization, as in openproblems-bio/task_batch_integration#130, and stop before fine-tuning if the tokenizer left out a test cell because none of its genes are in Geneformer's vocabulary. Before, such a cell made the tokenizer fail with `'NoneType' object has no attribute 'items'`, as it only handles left-out cells when a cell attribute is passed.

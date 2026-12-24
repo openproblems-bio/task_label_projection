@@ -3439,9 +3439,9 @@ meta = [
     "engine" : "docker",
     "output" : "target/nextflow/methods/uce",
     "viash_version" : "0.9.7",
-    "git_commit" : "21709e626e583ae16677a22962a41d866bdaa309",
+    "git_commit" : "c84808f5715c6873346b3cfd517fdfcf516643f8",
     "git_remote" : "https://github.com/openproblems-bio/task_label_projection",
-    "git_tag" : "v2.1.0-rc1-19-g21709e6"
+    "git_tag" : "v2.1.0-rc1-20-gc84808f"
   },
   "package_config" : {
     "name" : "task_label_projection",
@@ -3749,6 +3749,8 @@ offset = species_to_offsets[species]
 pe_row_idxs, dataset_chroms, dataset_pos = adata_path_to_prot_chrom_starts(
     processed_train, species, spec_pe_genes, gene_to_chrom_pos, offset
 )
+# index the chromosomes by position, as UCE looks them up by position
+dataset_chroms = dataset_chroms.reset_index(drop=True)
 torch.save({model_args["name"]: pe_row_idxs}, model_args["pe_idx_path"])
 with open(model_args["chroms_path"], "wb+") as f:
     pickle.dump({model_args["name"]: dataset_chroms}, f)
@@ -3831,6 +3833,8 @@ print("\\\\n>>> Generating test data indexes...", flush=True)
 pe_row_idxs, dataset_chroms, dataset_pos = adata_path_to_prot_chrom_starts(
     processed_test, species, spec_pe_genes, gene_to_chrom_pos, offset
 )
+# index the chromosomes by position, as UCE looks them up by position
+dataset_chroms = dataset_chroms.reset_index(drop=True)
 torch.save({model_args["name_test"]: pe_row_idxs}, model_args["pe_idx_path"])
 with open(model_args["chroms_path"], "wb+") as f:
     pickle.dump({model_args["name_test"]: dataset_chroms}, f)
