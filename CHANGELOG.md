@@ -30,6 +30,8 @@ Follows version 2.0.1 of the [task template](https://github.com/openproblems-bio
 
 ## BUG FIXES
 
+* `scimilarity`, `scimilarity_knn`: sum the counts of duplicate gene symbols before aligning the genes to the model instead of after. Every human common dataset in LaminDB has a few symbols that are shared by several genes (e.g. `MATR3`), on which `scimilarity.utils.align_dataset()` failed with `InvalidIndexError`. On data without duplicate symbols, the results are the same as before (PR #67).
+
 * `geneformer`, `scgpt_finetuned`, `scgpt_zeroshot`, `scimilarity`, `scimilarity_knn`, `scprint`, `uce`: compare `dataset_organism` with the labels of the LaminDB common datasets (`Homo sapiens`, `Mus musculus`) instead of `homo_sapiens` and `mus_musculus`, which made them non-applicable on every dataset (PR #54).
 
 * `singler`, `seurat_transferdata`: write the prediction with Python anndata, as `anndataR::write_zarr()` writes the strings in `uns` so that Python reads them back as `"['singler']"` (scverse/anndataR#608) (PR #54).
