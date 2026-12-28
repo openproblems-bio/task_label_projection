@@ -30,8 +30,9 @@ helpers.process_datasets(
   __doc__,
   # the common datasets this task uses, made by https://github.com/openproblems-bio/datasets:
   # the CELLxGENE census datasets, which have cell types annotated across batches,
-  # and their test resources in the same format
-  common_datasets=r"datasets/scrnaseq/(?P<id>cellxgene_census/.+)/dataset\.anndata\.zarr",
+  # and their test resources in the same format;
+  # human_retina_cell_atlas (3.2M cells) is too large for process_dataset and most methods
+  common_datasets=r"datasets/scrnaseq/(?P<id>cellxgene_census/(?!human_retina_cell_atlas/).+)/dataset\.anndata\.zarr",
   test_datasets=r"resources_test/datasets/(?P<id>cxg_.+)/dataset\.anndata\.zarr",
   # the file each output of the process_datasets workflow writes
   outputs={

@@ -16,6 +16,8 @@ Follows version 2.0.1 of the [task template](https://github.com/openproblems-bio
 
 ## MINOR CHANGES
 
+* `scripts/create_resources/process_datasets.py`: leave out the common dataset `cellxgene_census/human_retina_cell_atlas`. With 3,177,310 cells and 8.25 billion non-zero values in each of its two layers, `process_dataset` runs out of memory on it at 300 GB, and most methods would run out of memory on its training data (PR #66).
+
 * `geneformer`, `scprint`: take their models from LaminDB instead of Hugging Face, which rate limits the de.NBI cluster. `scripts/create_resources/upload_models.py` stores the files of each model as a folder under `models/<method>`, which `run_benchmark` passes as the new argument `--model_dir`. Without it, the methods still download from Hugging Face (PR #57, #58).
 
 * `run_benchmark`: take the models of `scgpt_finetuned`, `scgpt_zeroshot` (scGPT_human, Google Drive), `scimilarity`, `scimilarity_knn` (SCimilarity v1.1, Zenodo) and `uce` (the 33-layer model, figshare) from LaminDB instead of copies on S3 whose origin was not recorded. `scripts/create_resources/upload_models.py` downloads them from where their authors publish them and checks them against the md5 that the source publishes, or that the files had when checked. The files are the same as the S3 copies, so the results don't change. `scimilarity` and `scimilarity_knn` recognise the archive by its content instead of by a `.tar.gz` suffix, as nf-lamin stages an artifact under its uid (PR #59, #61, #62).
