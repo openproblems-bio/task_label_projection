@@ -1,0 +1,169 @@
+name: run_benchmark
+namespace: workflows
+
+argument_groups:
+  - name: Inputs
+    arguments:
+      - name: "--input_train"
+        __merge__: /src/api/file_train.yaml
+        type: file
+        direction: input
+        required: true
+      - name: "--input_test"
+        __merge__: /src/api/file_test.yaml
+        type: file
+        direction: input
+        required: true
+      - name: "--input_solution"
+        __merge__: /src/api/file_solution.yaml
+        type: file
+        direction: input
+        required: true
+  - name: Outputs
+    description: |
+      Next to the results, a `report/` directory is published with the results processed
+      as they are for the website, a quality control and an html report, made by
+      `reporting/process_task_results`. It is for reviewing the run: if making it fails,
+      the results are published all the same.
+    arguments:
+      - name: "--output_results"
+        type: file
+        required: true
+        direction: output
+        description: |
+          A directory containing the results of the benchmark:
+
+            * `score_uns.yaml`: the scores of each of the methods
+            * `dataset_uns.yaml`: the metadata of the datasets
+            * `method_configs.yaml`: the configs of the methods
+            * `metric_configs.yaml`: the configs of the metrics
+            * `task_info.yaml`: the task info
+            * `runs.yaml`: every run of a method or metric that was attempted, with what it is, whether it succeeded, the resources it used and where its output is stored (see `--store_steps`)
+        default: results
+  - name: Versions
+    description: |
+      Each run in `runs.yaml` is recorded with the version of the dataset and of the
+      component it used, so a later benchmark can tell whether a run would be any
+      different. The version of a dataset is the uri of its files in LaminDB, if they
+      were passed as `lamin://` uris.
+    arguments:
+      - name: "--component_uids"
+        type: string
+        multiple: true
+        required: false
+        description: |
+          The uid of the LaminDB transform of each method and metric, as
+          `<namespace>/<name>:<uid>`, e.g. `methods/logistic_regression:Kd9wBqdSyZ9P0000`.
+          `scripts/run_benchmark/run_full_denbi.py` registers the components and passes
+          their uids.
+  - name: Intermediate outputs
+    description: |
+      By default, only the results are published. The outputs of the methods and
+      metrics stay in the Nextflow work directory.
+    arguments:
+      - name: "--store_steps"
+        type: string
+        multiple: true
+        choices: [method, metric]
+        description: |
+          The steps of which the outputs are published as well, next to the results.
+          The output of a step is stored at the id of its run, e.g.
+          `<dataset_id>/<method_id>/<paramset_name>/prediction.anndata.zarr`. The dataset,
+          method, paramset and metric of each stored output are listed in `runs.yaml`
+          in the results, so they do not need to be derived from its path.
+  - name: Method filtering
+    description: |
+      Use these arguments to filter methods by name. By default, all methods are
+      run. If `--methods_include` is defined, only those methods are run. If
+      `--methods_exclude` is defined, all methods except those specified are run.
+      These arguments are mutually exclusive, so only `--methods_include` OR
+      `--methods_exclude` can set but not both.
+    arguments:
+      - name: "--paramsets"
+        type: file
+        direction: input
+        required: false
+        description: |
+          A yaml file mapping method ids to named parameter sets, e.g.:
+
+            scprint:
+              large:
+                model_name: large-v1
+              small:
+                model_name: small-v1
+
+          Each listed method is run once per parameter set, with the given arguments
+          and with `paramset_name`/`paramset` attached to its scores.
+          If not provided, the parameter sets default to the `info.variants`
+          defined in the method components' configs. A method without
+          `info.variants` is run once with its default parameter set.
+      - name: "--methods_include"
+        type: string
+        multiple: true
+        description: |
+          A list of method ids to include. If specified, only these methods will be run.
+          For parameterised methods, a single paramset can be targeted as `<method_id>.<paramset_name>`, e.g. `scprint.large`.
+      - name: "--methods_exclude"
+        type: string
+        multiple: true
+        description: |
+          A list of method ids to exclude. If specified, all methods except the ones listed will be run.
+          For parameterised methods, a single paramset can be excluded as `<method_id>.<paramset_name>`, e.g. `scprint.large`.
+  - name: Metric filtering
+    description: |
+      Use these arguments to filter metrics by name. By default, all metrics are
+      run. If `--metrics_include` is defined, only those metrics are run. If
+      `--metrics_exclude` is defined, all metrics except those specified are run.
+      These arguments are mutually exclusive, so only `--metrics_include` OR
+      `--metrics_exclude` can set but not both.
+    arguments:
+      - name: "--metrics_include"
+        type: string
+        multiple: true
+        description: |
+          A list of metric ids to include. If specified, only these metrics will be run.
+      - name: "--metrics_exclude"
+        type: string
+        multiple: true
+        description: |
+          A list of metric ids to exclude. If specified, all metrics except the ones listed will be run.
+
+resources:
+  - type: nextflow_script
+    path: main.nf
+    entrypoint: run_wf
+  - type: file
+    path: /_viash.yaml
+  - path: /common/nextflow_helpers/helper.nf
+
+dependencies:
+  - name: utils/extract_uns_metadata
+    repository: openproblems
+  - name: reporting/process_task_results
+    repository: openproblems
+  - name: control_methods/majority_vote
+  - name: control_methods/random_labels
+  - name: control_methods/true_labels
+  - name: methods/geneformer
+  - name: methods/knn
+  - name: methods/logistic_regression
+  - name: methods/mlp
+  - name: methods/naive_bayes
+  - name: methods/scanvi
+  - name: methods/scanvi_scarches
+  - name: methods/scgpt_finetuned
+  - name: methods/scgpt_zeroshot
+  - name: methods/scimilarity
+  - name: methods/scimilarity_knn
+  - name: methods/scprint
+  - name: methods/seurat_transferdata
+  - name: methods/singler
+  - name: methods/xgboost
+  - name: methods/uce
+  - name: methods/cellmapper_linear
+  - name: methods/cellmapper_scvi
+  - name: metrics/accuracy
+  - name: metrics/f1
+
+runners:
+  - type: nextflow
