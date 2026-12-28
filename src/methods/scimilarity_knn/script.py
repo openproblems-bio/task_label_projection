@@ -76,6 +76,8 @@ print("Creating input object...", flush=True)
 train = ad.AnnData(X=input_train.layers["counts"], layers={"counts":input_train.layers["counts"]})
 # Set var_names to gene symbols
 train.var_names = input_train.var["feature_name"]
+print("Summing the counts of duplicate gene symbols...", flush=True)
+train = scimilarity.utils.consolidate_duplicate_symbols(train)
 print("Aligning genes...", flush=True)
 # Check the number of genes in the dataset and reduce the overlap threshold if
 # necessary (mostly for subsampled test datasets)
@@ -95,7 +97,6 @@ train = scimilarity.utils.align_dataset(
     cell_annotator.gene_order,
     gene_overlap_threshold=gene_overlap_threshold,
 )
-train = scimilarity.utils.consolidate_duplicate_symbols(train)
 print("Normalizing...", flush=True)
 train = scimilarity.utils.lognorm_counts(train)
 
@@ -111,13 +112,14 @@ print("\n>>> Preprocessing test data...", flush=True)
 print("Creating input object...", flush=True)
 test = ad.AnnData(X=input_test.layers["counts"], layers={"counts":input_test.layers["counts"]})
 test.var_names = input_test.var["feature_name"]
+print("Summing the counts of duplicate gene symbols...", flush=True)
+test = scimilarity.utils.consolidate_duplicate_symbols(test)
 print("Aligning genes...", flush=True)
 test = scimilarity.utils.align_dataset(
     test,
     cell_annotator.gene_order,
     gene_overlap_threshold=gene_overlap_threshold,
 )
-test = scimilarity.utils.consolidate_duplicate_symbols(test)
 print("Normalizing...", flush=True)
 test = scimilarity.utils.lognorm_counts(test)
 

@@ -3436,9 +3436,9 @@ meta = [
     "engine" : "docker",
     "output" : "target/nextflow/methods/scimilarity",
     "viash_version" : "0.9.7",
-    "git_commit" : "810c801396b95fdd500eeb5319fcd2446679725f",
+    "git_commit" : "6191d586ac8f7de484d1dad22a02f4f6056e31c9",
     "git_remote" : "https://github.com/openproblems-bio/task_label_projection",
-    "git_tag" : "v2.1.0-rc1-21-g810c801"
+    "git_tag" : "v2.1.0-rc1-23-g6191d58"
   },
   "package_config" : {
     "name" : "task_label_projection",
@@ -3674,6 +3674,8 @@ print("Creating input object...", flush=True)
 train = ad.AnnData(X=input_train.layers["counts"], layers={"counts":input_train.layers["counts"]})
 # Set var_names to gene symbols
 train.var_names = input_train.var["feature_name"]
+print("Summing the counts of duplicate gene symbols...", flush=True)
+train = scimilarity.utils.consolidate_duplicate_symbols(train)
 print("Aligning genes...", flush=True)
 # Check the number of genes in the dataset and reduce the overlap threshold if
 # necessary (mostly for subsampled test datasets)
@@ -3693,7 +3695,6 @@ train = scimilarity.utils.align_dataset(
     cell_annotator.gene_order,
     gene_overlap_threshold=gene_overlap_threshold,
 )
-train = scimilarity.utils.consolidate_duplicate_symbols(train)
 print("Normalizing...", flush=True)
 train = scimilarity.utils.lognorm_counts(train)
 
@@ -3778,13 +3779,14 @@ print("\\\\n>>> Preprocessing test data...", flush=True)
 print("Creating input object...", flush=True)
 test = ad.AnnData(X=input_test.layers["counts"], layers={"counts":input_test.layers["counts"]})
 test.var_names = input_test.var["feature_name"]
+print("Summing the counts of duplicate gene symbols...", flush=True)
+test = scimilarity.utils.consolidate_duplicate_symbols(test)
 print("Aligning genes...", flush=True)
 test = scimilarity.utils.align_dataset(
     test,
     cell_annotator.gene_order,
     gene_overlap_threshold=gene_overlap_threshold,
 )
-test = scimilarity.utils.consolidate_duplicate_symbols(test)
 print("Normalizing...", flush=True)
 test = scimilarity.utils.lognorm_counts(test)
 
