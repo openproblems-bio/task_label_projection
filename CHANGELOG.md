@@ -1,4 +1,4 @@
-# task_label_projection (unreleased)
+# task_label_projection 3.0.0
 
 Follows version 2.0.1 of the [task template](https://github.com/openproblems-bio/task_template): from S3 and h5ad files to LaminDB and AnnData zarr stores (openproblems-bio/task_template#30).
 
@@ -6,7 +6,7 @@ Follows version 2.0.1 of the [task template](https://github.com/openproblems-bio
 
 * All datasets, solutions and predictions are AnnData zarr stores (`*.anndata.zarr`) instead of h5ad files, and the metrics write their scores to a json file. Control methods and metrics only read `obs` and `uns` (PR #53, #54).
 
-* The test resources are stored in LaminDB instead of S3: the common test dataset `cxg_immune_cell_atlas` from `openproblems-bio/openproblems`, and the task's own, made by `scripts/create_test_resources/cxg_immune_cell_atlas.py`, from `openproblems-bio/openproblems-staging` (PR #53).
+* The test resources are stored in LaminDB instead of S3: the common test dataset `cxg_immune_cell_atlas` from `openproblems-bio/openproblems`, and the task's own, made by `scripts/create_test_resources/cxg_immune_cell_atlas.py` from the release candidate `v3.0.0-rc1`, also from `openproblems-bio/openproblems` (PR #53, #68).
 
 * `run_benchmark`: write the results to one `--output_results` directory, with a `runs.yaml` that lists every run that was attempted, instead of five separate yaml outputs, and publish a `report/` next to it. Added `--component_uids`, `--store_steps` and `--metrics_include`/`--metrics_exclude` (PR #55).
 

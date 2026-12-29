@@ -61,7 +61,7 @@ info:
     - path: lamin://openproblems-bio/openproblems/artifact/UB9f26qBAQlddMA10000
       dest: resources_test/common/cxg_immune_cell_atlas/dataset.anndata.zarr
     # created by scripts/create_test_resources/cxg_immune_cell_atlas.py
-    - path: lamin://openproblems-bio/openproblems-staging/collection/FgJGsypdxFo8NoX70000
+    - path: lamin://openproblems-bio/openproblems/collection/TP0FO97o5yFAtqdJ0000
       dest: resources_test/task_label_projection/cxg_immune_cell_atlas
       strip_prefix: resources_test/task_label_projection/cxg_immune_cell_atlas/
 
