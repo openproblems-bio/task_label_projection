@@ -3436,9 +3436,9 @@ meta = [
     "engine" : "docker",
     "output" : "target/nextflow/methods/knn",
     "viash_version" : "0.9.7",
-    "git_commit" : "6191d586ac8f7de484d1dad22a02f4f6056e31c9",
+    "git_commit" : "e163a786faa06532fcb8ff38efe4c8f93d091f81",
     "git_remote" : "https://github.com/openproblems-bio/task_label_projection",
-    "git_tag" : "v2.1.0-rc1-23-g6191d58"
+    "git_tag" : "v2.1.0-rc1-24-ge163a786"
   },
   "package_config" : {
     "name" : "task_label_projection",
@@ -3455,7 +3455,7 @@ meta = [
           "dest" : "resources_test/common/cxg_immune_cell_atlas/dataset.anndata.zarr"
         },
         {
-          "path" : "lamin://openproblems-bio/openproblems-staging/collection/FgJGsypdxFo8NoX70000",
+          "path" : "lamin://openproblems-bio/openproblems/collection/TP0FO97o5yFAtqdJ0000",
           "dest" : "resources_test/task_label_projection/cxg_immune_cell_atlas",
           "strip_prefix" : "resources_test/task_label_projection/cxg_immune_cell_atlas/"
         }

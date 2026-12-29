@@ -454,9 +454,9 @@ ENV OPENBLAS_NUM_THREADS=4
 ENV MKL_NUM_THREADS=4
 ENV NUMBA_NUM_THREADS=4
 LABEL org.opencontainers.image.description="Companion container for running component methods singler"
-LABEL org.opencontainers.image.created="2026-12-28T21:02:44Z"
+LABEL org.opencontainers.image.created="2026-12-29T04:35:19Z"
 LABEL org.opencontainers.image.source="https://www.bioconductor.org/packages/release/bioc/html/SingleR.html"
-LABEL org.opencontainers.image.revision="6191d586ac8f7de484d1dad22a02f4f6056e31c9"
+LABEL org.opencontainers.image.revision="e163a786faa06532fcb8ff38efe4c8f93d091f81"
 LABEL org.opencontainers.image.version="build_main"
 
 VIASHDOCKER
